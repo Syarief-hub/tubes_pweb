@@ -18,7 +18,7 @@
     <x-app-sidebar />
 
     <!-- Konten Utama -->
-    <main class="min-w-0 flex-1 p-6 md:p-10">
+    <main class="min-w-0 flex-1 p-6 md:ml-64 md:p-10">
         
         {{-- Flash Message Notifikasi Sukses --}}
         @if (session('pesan') || session('success'))

@@ -22,7 +22,7 @@
     <h2 class="text-2xl font-bold mb-6">Antrean Validasi Transfer</h2>
 
     <div class="overflow-x-auto rounded-xl bg-white shadow-sm mb-10">
-        <table class="w-full text-left text-sm">
+        <table class="min-w-[760px] w-full text-left text-sm">
             <thead class="bg-caramel/20 font-semibold">
                 <tr>
                     <th class="px-4 py-3">Kode</th>
