@@ -29,15 +29,15 @@
     <nav class="flex-1 space-y-1 px-4 py-6">
         @if ($role === 'owner')
             <a href="{{ route('owner.dashboard') }}#ringkasan"
-               class="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white">
-                <span class="material-symbols-outlined text-xl" aria-hidden="true">dashboard</span>
-                Ringkasan
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition hover:bg-white/10 hover:text-white {{ request()->routeIs('owner.dashboard') ? 'bg-white/10 font-semibold text-white' : 'text-white/70' }}">
+                 <span class="material-symbols-outlined text-xl" aria-hidden="true">dashboard</span>
+                    Ringkasan
             </a>
 
-            <a href="{{ route('owner.dashboard') }}#transaksi"
-               class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
-                <span class="material-symbols-outlined text-xl" aria-hidden="true">receipt_long</span>
-                Riwayat transaksi
+            <a href="{{ route('owner.accounts.index') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition hover:bg-white/10 hover:text-white {{ request()->routeIs('owner.accounts.*') ? 'bg-white/10 font-semibold text-white' : 'text-white/70' }}">
+                <span class="material-symbols-outlined">manage_accounts</span>
+                Kelola akun
             </a>
         @elseif ($role === 'admin')
             <a href="{{ route('menus.index') }}"
@@ -64,7 +64,7 @@
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit"
-                    class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
+                    class="cursor-pointer flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-white/70 transition hover:bg-white/10 hover:text-white">
                 <span class="material-symbols-outlined text-xl" aria-hidden="true">logout</span>
                 Keluar
             </button>

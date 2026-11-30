@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Customer\MenuController;
 use App\Http\Controllers\Admin\MenuController as AdminMenuController;
 use App\Http\Controllers\OwnerController;
+use App\Http\Controllers\OwnerUserController;
 use Illuminate\Support\Facades\Route;
 
 // Customer start
@@ -35,6 +36,9 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->midd
 // Owner Start 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('dashboard', [OwnerController::class, 'index'])->name('dashboard');
+    Route::get('accounts', [OwnerUserController::class, 'index'])->name('accounts.index');
+    Route::post('accounts', [OwnerUserController::class, 'store'])->name('accounts.store');
+    Route::delete('accounts/{userId}', [OwnerUserController::class, 'destroy'])->name('accounts.destroy');
 });
 // Owner End
 
