@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\KasirController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -15,6 +16,23 @@ Route::get('/', function () {
     return redirect()->route('customer.menu', ['no_meja' => session('no_meja', 1)]);
 });
 
+// Halaman antrean kasir
+Route::get('/kasir', [KasirController::class, 'index']);
+
+// Validasi bukti transfer
+Route::patch('/kasir/{pesanan}/konfirmasi', [KasirController::class, 'konfirmasi']);
+Route::patch('/kasir/{pesanan}/tolak', [KasirController::class, 'tolak']);
+
+// Edit pesanan
+Route::get('/kasir/{pesanan}/edit', [KasirController::class, 'edit']);
+Route::delete('/kasir/{pesanan}/item/{detail}', [KasirController::class, 'hapusItem']);
+Route::post('/kasir/{pesanan}/item', [KasirController::class, 'tambahItem']);
+
+// AJAX perkiraan selisih
+Route::get('/kasir/{pesanan}/hitung', [KasirController::class, 'hitung']);
+
+// Bayar tunai
+Route::patch('/kasir/{pesanan}/bayar-tunai', [KasirController::class, 'bayarTunai']);
 Route::get('/menu/{no_meja}', [MenuController::class, 'index'])->name('customer.menu');
 Route::get('/keranjang', [CartController::class, 'index'])->name('customer.cart');
 Route::post('/keranjang', [CartController::class, 'add'])->name('customer.cart.add'); // Tambah menu

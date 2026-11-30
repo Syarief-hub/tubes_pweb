@@ -7,13 +7,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DetailPesanan extends Model
 {
-    protected $fillable = ['pesanan_id', 'menu_id', 'qty', 'harga_satuan', 'subtotal'];
+    protected $fillable = [
+        'pesanan_id',
+        'menu_id',
+        'qty',
+        'harga_satuan',
+        'subtotal',
+    ];
 
+    // Hubungan ke data Pesanan (Banyak item detail dimiliki oleh satu pesanan)
     public function pesanan(): BelongsTo
     {
         return $this->belongsTo(Pesanan::class);
     }
 
+    // Hubungan ke data Menu (Satu item detail merujuk ke satu menu makanan/minuman)
     public function menu(): BelongsTo
     {
         return $this->belongsTo(Menu::class);
