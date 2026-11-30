@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\Customer\CartController;
-use App\Http\Controllers\KasirController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Customer\MenuController;
