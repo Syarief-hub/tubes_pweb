@@ -3,6 +3,7 @@
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\MenuController;
+use App\Http\Controllers\Customer\PesananController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,3 +40,11 @@ Route::get('/checkout', [CheckoutController::class, 'index'])
 
 Route::post('/checkout', [CheckoutController::class, 'store'])
     ->name('customer.checkout.store'); //Route untuk proses Pesanan
+
+
+Route::get('/pesanan', [PesananController::class, 'index'])
+    ->name('customer.pesanan'); // Halaman daftar pesanan
+
+Route::post('/pesanan/cari', [PesananController::class, 'search']) 
+    ->middleware('throttle:5,1')
+    ->name('customer.pesanan.search');
