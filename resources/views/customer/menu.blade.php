@@ -86,7 +86,7 @@
                     ? 'border-[#a93800] bg-[#a93800] text-white shadow-md'
                     : 'border-[#f1e4de] bg-white text-[#654c41]' }}">
 
-                Semua ({{ $totalMenu }})
+                Semua {{ $totalMenu }}
             </a>
 
             {{-- Daftar Kategori --}}

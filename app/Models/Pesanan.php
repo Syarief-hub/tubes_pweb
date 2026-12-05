@@ -7,21 +7,26 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Pesanan extends Model
 {
+    protected $table = 'pesanans';
+
     // Kolom yang boleh diisi
     protected $fillable = [
         'nama_pelanggan',
         'no_meja',
         'kode_unik',
         'metode_bayar',
+        'catatan_dapur',
         'bukti_transfer',
         'total_tagihan',
         'total_dibayar',
         'status',
     ];
 
-    // Satu pesanan punya banyak item detail pesanan
+    /**
+     * Satu pesanan punya banyak detail item pesanan.
+     */
     public function details(): HasMany
     {
-        return $this->hasMany(DetailPesanan::class);
+        return $this->hasMany(DetailPesanan::class, 'pesanan_id');
     }
 }

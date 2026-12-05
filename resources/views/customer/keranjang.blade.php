@@ -38,7 +38,7 @@
                         <span class="h-2.5 w-2.5 rounded-full bg-orange-500"></span>
 
                         <h2 class="text-xl font-semibold text-[#29211e]">
-                            Pesanan Meja {{ session('no_meja', '5') }}
+                            Pesanan Meja {{ session('no_meja', 'BUG') }}
                         </h2>
                     </div>
 
@@ -50,7 +50,7 @@
 
                 <div class="flex items-center gap-2 rounded-full bg-[#eee7e3] px-3 py-2 text-xs font-semibold">
                     <span class="text-[#ae3b00]">▰</span>
-                    Meja {{ session('no_meja', '5') }}
+                    Meja {{ session('no_meja', 'BUG') }}
                 </div>
 
             </div>
@@ -355,13 +355,13 @@
                 </div>
 
                 {{-- Checkout akan dihubungkan pada tahap berikutnya --}}
-                <button type="button" disabled
-                    class="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#a93800] px-4 py-4 text-sm font-semibold text-white opacity-70">
+                <a href="{{ route('customer.checkout') }}"
+                    class="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#a93800] px-4 py-4 text-sm font-semibold text-white transition hover:bg-[#913100] active:scale-[0.98]">
 
                     Lanjut ke Pembayaran
                     <span class="text-lg">→</span>
 
-                </button>
+                </a>
 
             </div>
 
