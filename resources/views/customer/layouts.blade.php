@@ -22,7 +22,7 @@
                 <div class="flex-1 text-center">
                     <div class="flex items-center justify-center gap-2">
                         <h1 class="text-xl font-semibold tracking-tight">
-                            NafilCafe & Resto
+                            NafilCafe & Resto!
                         </h1>
 
                         <span class="rounded-full bg-[#ffdfcf] px-2 py-1 text-[10px] font-semibold text-[#913500]">

@@ -13,9 +13,8 @@ class CategoryController extends Controller
      */
     public function index()
     {
-      $categories = Category::all();
+        $categories = Category::all();
         return view('admin.categories.index', compact('categories'));
-    
     }
 
     /**
@@ -43,7 +42,7 @@ class CategoryController extends Controller
 
         // 3. Arahkan kembali ke halaman tabel dengan pesan sukses
         return redirect()->route('categories.index')
-                         ->with('success', 'Kategori berhasil ditambahkan!');
+            ->with('success', 'Kategori berhasil ditambahkan!');
     }
 
     /**
@@ -71,7 +70,7 @@ class CategoryController extends Controller
      */
     public function update(Request $request, string $id)
     {
-       // 1. Validasi input agar tidak kosong
+        // 1. Validasi input agar tidak kosong
         $validated = $request->validate([
             'nama_kategori' => 'required|string|max:255',
         ], [
@@ -84,7 +83,7 @@ class CategoryController extends Controller
 
         // 3. Kembali ke halaman tabel dengan pesan sukses
         return redirect()->route('categories.index')
-                         ->with('success', 'Kategori berhasil diperbarui!');
+            ->with('success', 'Kategori berhasil diperbarui!');
     }
 
     /**
@@ -98,6 +97,6 @@ class CategoryController extends Controller
 
         // Kembali ke halaman tabel dengan pesan sukses
         return redirect()->route('categories.index')
-                         ->with('success', 'Kategori berhasil dihapus!');
+            ->with('success', 'Kategori berhasil dihapus!');
     }
 }
