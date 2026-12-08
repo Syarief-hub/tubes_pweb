@@ -13,12 +13,19 @@ class MenuController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Mengambil semua data menu beserta nama kategorinya
-        $menus = Menu::with('category')->latest()->get();
+    $categories = Category::all();
 
-        return view('admin.menus.index', compact('menus'));
+    $menus = Menu::with('category')
+        ->when($request->category, function ($query, $categoryId) {
+            $query->where('category_id', $categoryId);
+        })
+        ->latest()
+        ->paginate(5)
+        ->withQueryString();
+
+    return view('admin.menus.index', compact('menus', 'categories'));
     }
 
     public function toggleStock(Menu $menu)
