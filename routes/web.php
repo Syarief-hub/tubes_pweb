@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\OwnerController;
@@ -74,6 +75,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/menus/{menu}/toggle-stock', [AdminMenuController::class, 'toggleStock'])->name('menus.toggleStock');
 });
 
+Route::resource('admin/categories', CategoryController::class);
+Route::resource('admin/menus', MenuController::class);
+Route::patch('admin/menus/{menu}/toggle-stock', [MenuController::class, 'toggleStock'])->name('menus.toggleStock');
+Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
 Route::delete('/keranjang/kosongkan', [CartController::class, 'clear'])
     ->name('customer.cart.clear'); //hapus semua menu
 
@@ -90,8 +95,6 @@ Route::get('/checkout', [CheckoutController::class, 'index'])
 
 Route::post('/checkout', [CheckoutController::class, 'store'])
     ->name('customer.checkout.store'); //Route untuk proses Pesanan
-
-
     
 Route::get('/pesanan', [PesananController::class, 'index'])
     ->name('customer.pesanan'); // Halaman daftar pesanan
