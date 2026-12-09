@@ -9,6 +9,7 @@ class Pesanan extends Model
 {
     protected $table = 'pesanans';
 
+    // Kolom yang boleh diisi
     protected $fillable = [
         'nama_pelanggan',
         'no_meja',
@@ -21,12 +22,9 @@ class Pesanan extends Model
         'status',
     ];
 
-    // One to Many
-    public function detailPesanans(): HasMany
-    {
-        return $this->hasMany(DetailPesanan::class, 'pesanan_id');
-    }
-
+    /**
+     * Satu pesanan punya banyak detail item pesanan.
+     */
     public function details(): HasMany
     {
         return $this->hasMany(DetailPesanan::class, 'pesanan_id');
