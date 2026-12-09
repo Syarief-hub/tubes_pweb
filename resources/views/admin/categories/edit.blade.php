@@ -1,12 +1,8 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Edit Kategori</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-[#f2ede7] text-[#552919] antialiased">
+@extends('layouts.admin')
+
+@section('title', 'Judul halaman')
+
+@section('content')
 
     <div class="max-w-xl mx-auto py-10 px-4">
         <!-- Judul Halaman -->
@@ -21,7 +17,7 @@
                 <h2 class="text-xs font-semibold uppercase tracking-wider text-[#f2ede7]">Form Edit Data Kategori</h2>
             </div>
 
-            <form action="{{ route('categories.update', $category->id) }}" method="POST" class="p-6 space-y-5">
+            <form action="{{ route('admin.categories.update', $category->id) }}" method="POST" class="p-6 space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -43,7 +39,7 @@
 
                 <!-- Tombol Aksi -->
                 <div class="flex items-center justify-end space-x-3 pt-2">
-                    <a href="{{ route('categories.index') }}" 
+                    <a href="{{ route('admin.categories.index') }}"
                        class="px-4 py-2 rounded-lg border border-[#ab7843] text-[#552919] hover:bg-[#f2ede7] text-sm font-medium transition">
                         Batal
                     </a>
@@ -56,5 +52,4 @@
         </div>
     </div>
 
-</body>
-</html>
+@endsection

@@ -37,7 +37,7 @@ class MenuController extends Controller
 
         $status = $menu->is_available ? 'Tersedia' : 'Habis';
 
-        return redirect()->route('menus.index')
+        return redirect()->route('admin.menus.index')
                          ->with('success', "Status stok {$menu->nama_menu} diubah menjadi {$status}.");
     }
 
@@ -86,7 +86,7 @@ class MenuController extends Controller
         ]);
 
         // 4. Kembali ke halaman tabel menu dengan pesan sukses
-        return redirect()->route('menus.index')
+        return redirect()->route('admin.menus.index')
                          ->with('success', 'Menu baru berhasil ditambahkan!');
     }
 
@@ -145,7 +145,7 @@ class MenuController extends Controller
         // 3. Perbarui data menu di database
         $menu->update($validated);
 
-        return redirect()->route('menus.index')
+        return redirect()->route('admin.menus.index')
                          ->with('success', 'Data menu berhasil diperbarui!');
     }
 
@@ -163,7 +163,7 @@ class MenuController extends Controller
 
         $menu->delete();
 
-        return redirect()->route('menus.index')
+        return redirect()->route('admin.menus.index')
                          ->with('success', 'Menu berhasil dihapus!');
     }
 }

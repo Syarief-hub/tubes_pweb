@@ -1,32 +1,23 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - Kelola Menu</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-[#f2ede7] text-[#552919] antialiased">
+@extends('layouts.admin')
 
-    <!-- Navigasi Atas Admin -->
-    <nav class="bg-[#552919] text-[#f2ede7] shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 py-3.5 flex justify-between items-center">
-            <span class="font-bold tracking-wide text-lg">Admin Restoran</span>
-            <div class="space-x-3 text-sm font-medium">
-                <a href="{{ route('categories.index') }}" 
-                   class="px-3 py-1.5 rounded-md hover:bg-[#ab7843]/30 transition">
-                    Kelola Kategori
-                </a>
-                <a href="{{ route('menus.index') }}" 
-                   class="px-3 py-1.5 rounded-md bg-[#64120c] text-[#f2ede7]">
-                    Kelola Menu
-                </a>
-            </div>
-        </div>
-    </nav>
+@section('title', 'Judul halaman')
+
+@section('content')
 
     <div class="min-h-screen bg-[#f2ede7] py-8 px-4 sm:px-8">
     <div class="max-w-6xl mx-auto">
+    <div class="max-w-6xl mx-auto py-10 px-4">
+        <!-- Header & Tombol Tambah -->
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-[#552919]">Kelola Daftar Menu</h1>
+                <p class="text-sm text-[#552919]/75">Atur katalog makanan, minuman, foto produk, dan ketersediaan stok</p>
+            </div>
+            <a href="{{ route('admin.menus.create') }}"
+               class="bg-[#64120c] hover:bg-[#552919] text-[#f2ede7] font-medium px-4 py-2 rounded-lg shadow-sm transition">
+                + Tambah Menu
+            </a>
+        </div>
 
         {{-- Notifikasi Sukses --}}
         @if (session('success'))
@@ -226,10 +217,49 @@
                     </div>
                 @endif
             </div>
+                            </td>
+                            <td class="py-3.5 px-4 font-medium text-[#552919]">
+                                Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <!-- Tombol Toggle Stok (Klik untuk ubah Tersedia / Habis) -->
+                                <form action="{{ route('admin.menus.toggleStock', $menu->id) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" 
+                                            title="Klik untuk mengubah status stok"
+                                            class="px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer {{ $menu->is_available ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-[#64120c]/15 text-[#64120c] hover:bg-[#64120c]/25' }}">
+                                        {{ $menu->is_available ? '● Tersedia' : '● Habis' }}
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="py-3.5 px-4 text-right space-x-2">
+                                <a href="{{ route('admin.menus.edit', $menu->id) }}"
+                                   class="inline-block bg-[#ab7843] hover:bg-[#552919] text-white px-3 py-1.5 rounded-md text-xs font-medium transition">
+                                    Edit
+                                </a>
+                                <form action="{{ route('admin.menus.destroy', $menu->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus menu ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" 
+                                            class="border border-[#64120c] text-[#64120c] hover:bg-[#64120c] hover:text-[#f2ede7] px-3 py-1.5 rounded-md text-xs font-medium transition">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-8 px-6 text-center text-[#552919]/70">
+                                Belum ada data menu. Klik <strong>+ Tambah Menu</strong> untuk menambahkan produk.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
 
     </div>
 </div>
 
-</body>
-</html>
+@endsection
