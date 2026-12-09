@@ -18,7 +18,7 @@
             </div>
 
             <!-- Wajib menggunakan enctype="multipart/form-data" untuk upload file gambar -->
-            <form action="{{ route('menus.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
+            <form action="{{ route('admin.menus.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
                 @csrf
 
                 <!-- Pilihan Kategori -->
@@ -107,7 +107,7 @@
 
                 <!-- Tombol Aksi -->
                 <div class="flex items-center justify-end space-x-3 pt-3 border-t border-[#ab7843]/20">
-                    <a href="{{ route('menus.index') }}" 
+                    <a href="{{ route('admin.menus.index') }}"
                        class="px-4 py-2 rounded-lg border border-[#ab7843] text-[#552919] hover:bg-[#f2ede7] text-sm font-medium transition">
                         Batal
                     </a>

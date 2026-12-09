@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pesanan extends Model
 {
@@ -20,6 +22,7 @@ class Pesanan extends Model
         'total_tagihan',
         'total_dibayar',
         'status',
+        'kasir_id',
     ];
 
     /**
@@ -28,5 +31,10 @@ class Pesanan extends Model
     public function details(): HasMany
     {
         return $this->hasMany(DetailPesanan::class, 'pesanan_id');
+    }
+
+    public function kasir(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'kasir_id');
     }
 }

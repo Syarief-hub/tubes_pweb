@@ -41,7 +41,7 @@ class CategoryController extends Controller
         Category::create($validated);
 
         // 3. Arahkan kembali ke halaman tabel dengan pesan sukses
-        return redirect()->route('categories.index')
+        return redirect()->route('admin.categories.index')
             ->with('success', 'Kategori berhasil ditambahkan!');
     }
 
@@ -82,7 +82,7 @@ class CategoryController extends Controller
         $category->update($validated);
 
         // 3. Kembali ke halaman tabel dengan pesan sukses
-        return redirect()->route('categories.index')
+        return redirect()->route('admin.categories.index')
             ->with('success', 'Kategori berhasil diperbarui!');
     }
 
@@ -96,7 +96,7 @@ class CategoryController extends Controller
         $category->delete();
 
         // Kembali ke halaman tabel dengan pesan sukses
-        return redirect()->route('categories.index')
+        return redirect()->route('admin.categories.index')
             ->with('success', 'Kategori berhasil dihapus!');
     }
 }
