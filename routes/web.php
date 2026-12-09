@@ -44,6 +44,8 @@ Route::name('customer.')->group(function () {
     Route::post('/pesanan/cari', [PesananController::class, 'search'])->middleware('throttle:5,1')->name('pesanan.search');
 });
 
+Route::post('/keranjang', [CartController::class, 'add'])
+    ->name('customer.cart.add'); // Tambah menu
 // ----------------------------------------------------
 // Autentikasi (Auth)
 // ----------------------------------------------------
@@ -72,6 +74,31 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/menus/{menu}/toggle-stock', [AdminMenuController::class, 'toggleStock'])->name('menus.toggleStock');
 });
 
+Route::delete('/keranjang/kosongkan', [CartController::class, 'clear'])
+    ->name('customer.cart.clear'); //hapus semua menu
+
+Route::patch('/keranjang/{menuId}', [CartController::class, 'update'])
+    ->name('customer.cart.update'); //ubah jumlah menu
+
+Route::delete('/keranjang/{menuId}', [CartController::class, 'remove'])
+    ->name('customer.cart.remove'); //hapus 1 menu
+
+
+
+Route::get('/checkout', [CheckoutController::class, 'index'])
+    ->name('customer.checkout'); //halaman checkout
+
+Route::post('/checkout', [CheckoutController::class, 'store'])
+    ->name('customer.checkout.store'); //Route untuk proses Pesanan
+
+
+    
+Route::get('/pesanan', [PesananController::class, 'index'])
+    ->name('customer.pesanan'); // Halaman daftar pesanan
+
+Route::post('/pesanan/cari', [PesananController::class, 'search']) 
+    ->middleware('throttle:5,1')
+    ->name('customer.pesanan.search');
 // ----------------------------------------------------
 // Grup Route Kasir
 // ----------------------------------------------------
