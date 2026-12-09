@@ -11,7 +11,7 @@
                 <h1 class="text-2xl font-bold text-[#552919]">Kelola Daftar Menu</h1>
                 <p class="text-sm text-[#552919]/75">Atur katalog makanan, minuman, foto produk, dan ketersediaan stok</p>
             </div>
-            <a href="{{ route('menus.create') }}" 
+            <a href="{{ route('admin.menus.create') }}"
                class="bg-[#64120c] hover:bg-[#552919] text-[#f2ede7] font-medium px-4 py-2 rounded-lg shadow-sm transition">
                 + Tambah Menu
             </a>
@@ -64,7 +64,7 @@
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <!-- Tombol Toggle Stok (Klik untuk ubah Tersedia / Habis) -->
-                                <form action="{{ route('menus.toggleStock', $menu->id) }}" method="POST">
+                                <form action="{{ route('admin.menus.toggleStock', $menu->id) }}" method="POST">
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" 
@@ -75,11 +75,11 @@
                                 </form>
                             </td>
                             <td class="py-3.5 px-4 text-right space-x-2">
-                                <a href="{{ route('menus.edit', $menu->id) }}" 
+                                <a href="{{ route('admin.menus.edit', $menu->id) }}"
                                    class="inline-block bg-[#ab7843] hover:bg-[#552919] text-white px-3 py-1.5 rounded-md text-xs font-medium transition">
                                     Edit
                                 </a>
-                                <form action="{{ route('menus.destroy', $menu->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus menu ini?')">
+                                <form action="{{ route('admin.menus.destroy', $menu->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus menu ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" 

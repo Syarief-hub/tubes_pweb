@@ -185,7 +185,7 @@
 
                 <div class="mt-4 space-y-4">
 
-                    @foreach ($pesanan->detailPesanans as $detail)
+                    @foreach ($pesanan->details as $detail)
                         <div class="flex items-center justify-between gap-3">
 
                             <div class="min-w-0">

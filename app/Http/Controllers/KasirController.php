@@ -6,6 +6,7 @@ use App\Models\DetailPesanan;
 use App\Models\Menu;
 use App\Models\Pesanan; 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class KasirController extends Controller
 {
@@ -29,15 +30,27 @@ class KasirController extends Controller
     }
 
     // Bukti transfer benar / Pembayaran tunai diterima: PATCH /kasir/{pesanan}/konfirmasi
-    public function konfirmasi(Pesanan $pesanan)
+   public function konfirmasi(Pesanan $pesanan)
     {
-        if ($pesanan->status !== 'menunggu_validasi' && $pesanan->status !== 'menunggu_pembayaran') {
-            return back()->with('error', 'Pesanan tidak bisa dikonfirmasi.');
+        $updated = Pesanan::query()
+            ->whereKey($pesanan->id)
+            ->whereIn('status', ['menunggu_validasi', 'menunggu_pembayaran'])
+            ->update([
+                'status' => 'diproses',
+                'kasir_id' => auth::id(),
+        ]);
+
+        if ($updated === 0) {
+            return back()->with(
+                'error',
+                'Pesanan sudah dikonfirmasi oleh kasir lain atau tidak bisa dikonfirmasi.'
+            );
         }
 
-        $pesanan->update(['status' => 'diproses']);
-
-        return redirect('/kasir')->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' berhasil dikonfirmasi.');
+            return redirect('/kasir')->with(
+                'pesan',
+                'Pesanan ' . $pesanan->kode_unik . ' berhasil dikonfirmasi.'
+            );
     }
 
     // Bukti transfer salah / Ditolak: PATCH /kasir/{pesanan}/tolak
@@ -141,12 +154,6 @@ class KasirController extends Controller
     // Terima uang tunai: PATCH /kasir/{pesanan}/bayar-tunai
     public function bayarTunai(Request $request, Pesanan $pesanan)
     {
-        // Pengaman: hanya pesanan tunai yang belum bayar
-        if ($pesanan->metode_bayar != 'tunai' || $pesanan->status != 'menunggu_pembayaran') {
-            return redirect('/kasir')->with('pesan', 'Pesanan ini tidak bisa dibayar tunai.');
-        }
-
-        // Uang minimal sebesar total tagihan
         $request->validate([
             'uang_diterima' => 'required|integer|min:' . $pesanan->total_tagihan,
         ], [
@@ -155,13 +162,28 @@ class KasirController extends Controller
 
         $kembalian = $request->uang_diterima - $pesanan->total_tagihan;
 
-        // Lunas: dibayar = tagihan, lanjut ke dapur
-        $pesanan->update([
-            'total_dibayar' => $pesanan->total_tagihan,
-            'status' => 'diproses',
-        ]);
+        $updated = Pesanan::query()
+            ->whereKey($pesanan->id)
+            ->where('metode_bayar', 'tunai')
+            ->where('status', 'menunggu_pembayaran')
+            ->update([
+                'total_dibayar' => $pesanan->total_tagihan,
+                'status' => 'diproses',
+                'kasir_id' => auth::id(),
+            ]);
 
-        return redirect('/kasir')->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' lunas. Kembalian: Rp ' . number_format($kembalian, 0, ',', '.'));
+        if ($updated === 0) {
+            return redirect('/kasir')->with(
+                'error',
+                'Pesanan sudah dibayar atau diproses oleh kasir lain.'
+            );
+        }
+
+            return redirect('/kasir')->with(
+            'pesan',
+            'Pesanan ' . $pesanan->kode_unik . ' lunas. Kembalian: Rp ' .
+                number_format($kembalian, 0, ',', '.')
+            );
     }
 
     // 3 digit kode transfer: hanya non-tunai. Tunai = 0.
