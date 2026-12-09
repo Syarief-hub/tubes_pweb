@@ -17,7 +17,6 @@ Route::get('/menu/{no_meja}', [MenuController::class, 'index'])
 Route::get('/keranjang', [CartController::class, 'index'])
     ->name('customer.cart'); // Halaman keranjang
 
-
 Route::post('/keranjang', [CartController::class, 'add'])
     ->name('customer.cart.add'); // Tambah menu
 
@@ -42,6 +41,7 @@ Route::post('/checkout', [CheckoutController::class, 'store'])
     ->name('customer.checkout.store'); //Route untuk proses Pesanan
 
 
+    
 Route::get('/pesanan', [PesananController::class, 'index'])
     ->name('customer.pesanan'); // Halaman daftar pesanan
 

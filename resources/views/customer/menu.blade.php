@@ -9,7 +9,6 @@
     @if (session('success'))
         <div class="mx-4 mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700" role="status">
             {{ session('success') }}
-
         </div>
     @endif
 
@@ -17,10 +16,8 @@
     @if (session('error'))
         <div class="mx-4 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
             {{ session('error') }}
-
         </div>
     @endif
-
 
     {{-- BANNER SELAMAT DATANG --}}
     <section class="px-4 pt-4">
@@ -132,14 +129,13 @@
 
         {{-- Jika Menu Tersedia --}}
         @forelse($menus as $menu)
-            <div
-                class="mb-3 flex min-h-[140px] gap-3 overflow-hidden rounded-2xl border border-[#f5ece7] bg-white p-3 shadow-sm">
+            <div class="mb-3 flex gap-3 overflow-hidden rounded-2xl border border-[#f5ece7] bg-white p-3 shadow-sm">
 
                 {{-- INFORMASI MENU --}}
                 <div class="flex min-w-0 flex-1 flex-col">
                     {{-- Status Ketersediaan --}}
                     @if (!$menu->is_available)
-                        <span class="mb-1.5 w-fit rounded-full bg-red-50 px-2 py-1 text-[10px] font-semibold text-red-600">
+                        <span class="mb-1 w-fit rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-600">
                             Stok Habis
                         </span>
                     @endif
@@ -150,26 +146,19 @@
                     </h3>
 
                     {{-- Kategori --}}
-                    <p class="mt-1 text-xs text-[#80675b]">
+                    <p class="mt-0.5 text-xs text-[#80675b]">
                         {{ $menu->category?->nama_kategori ?? 'Tanpa Kategori' }}
                     </p>
 
                     {{-- Harga dan Tombol --}}
-                    <div class="mt-auto flex items-center justify-between gap-2 pt-3">
+                    <div class="mt-auto flex items-center justify-between gap-2 pt-2">
                         <span class="whitespace-nowrap text-base font-bold text-[#bd4000]">
                             Rp {{ number_format($menu->harga, 0, ',', '.') }}
                         </span>
 
                         @if ($menu->is_available)
-                            <form action="{{ route('customer.cart.add') }}" method="POST">
-                                @csrf
-                                <input type="hidden" name="menu_id" value="{{ $menu->id }}">
-                                <button type="submit"
-                                    class="flex shrink-0 items-center gap-1 rounded-full bg-[#ae3b00] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#913100]">
-                                    <span class="text-base leading-none">+</span>
-                                    Tambah
-                                </button>
-                            </form>
+                            {{-- Menambahkan tombol Livewire untuk menambahkan menu ke keranjang --}}
+                            <livewire:customer.menu.add-menu-button :menu-id="$menu->id" :key="'add-menu-' . $menu->id" />
                         @else
                             <button type="button" disabled
                                 class="shrink-0 rounded-full bg-gray-100 px-3 py-2 text-xs font-semibold text-gray-400">
@@ -224,38 +213,7 @@
         @endforelse
     </section>
 
-
-    {{-- RINGKASAN KERANJANG SEMENTARA --}}
-    <div class="fixed inset-x-0 bottom-[72px] z-30 mx-auto w-full max-w-[430px] px-4 pb-2">
-        <a href="{{ route('customer.cart') }}"
-            class="flex items-center justify-between rounded-full bg-[#302a26] px-3 py-2 text-white shadow-xl">
-
-            <div class="flex items-center gap-3">
-                <div class="relative flex h-10 w-10 items-center justify-center rounded-full bg-[#e84b00]">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8"
-                        stroke="currentColor" class="h-5 w-5">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M6 7.5h12l1 13H5l1-13Zm3 0V6a3 3 0 0 1 6 0v1.5" />
-                    </svg>
-                </div>
-
-                <div>
-                    <p class="text-[10px] text-gray-300">
-                        {{ $cartCount }} Item dalam Pesanan
-                    </p>
-
-                    <p class="text-base font-bold">
-                        Rp {{ number_format($totalPrice, 0, ',', '.') }}
-                    </p>
-                </div>
-
-            </div>
-
-            <span class="flex items-center gap-1 rounded-full bg-[#ad3b00] px-4 py-3 text-xs font-semibold">
-                Lihat Keranjang
-                <span class="text-base">→</span>
-            </span>
-        </a>
-    </div>
+    {{-- RINGKASAN KERANJANG --}}
+    <livewire:customer.cart-summary />
 
 @endsection
