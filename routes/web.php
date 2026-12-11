@@ -16,11 +16,8 @@ Route::patch('/kasir/{pesanan}/tolak', [KasirController::class, 'tolak']);
 
 // Edit pesanan
 Route::get('/kasir/{pesanan}/edit', [KasirController::class, 'edit']);
-Route::delete('/kasir/{pesanan}/item/{detail}', [KasirController::class, 'hapusItem']);
 Route::post('/kasir/{pesanan}/item', [KasirController::class, 'tambahItem']);
-
-// AJAX perkiraan selisih
-Route::get('/kasir/{pesanan}/hitung', [KasirController::class, 'hitung']);
+Route::patch('/kasir/{pesanan}/item/{detail}', [KasirController::class, 'kurangItem']);
 
 // Bayar tunai
 Route::patch('/kasir/{pesanan}/bayar-tunai', [KasirController::class, 'bayarTunai']);

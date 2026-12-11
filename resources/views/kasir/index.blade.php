@@ -32,11 +32,10 @@
                         <td class="px-4 py-3">Rp {{ number_format($pesanan->total_tagihan, 0, ',', '.') }}</td>
                         <td class="px-4 py-3">{{ $pesanan->created_at->diffForHumans() }}</td>
                         <td class="px-4 py-3 space-x-2">
-                            {{-- BARU: tombol membuka modal milik pesanan ini --}}
                             <button type="button"
-                                    onclick="document.getElementById('modal-{{ $pesanan->id }}').showModal()"
+                                    onclick="document.getElementById('validasi-{{ $pesanan->id }}').showModal()"
                                     class="bg-chestnut text-white rounded-lg px-3 py-1.5">
-                                Lihat Bukti
+                                Validasi
                             </button>
                             <a href="/kasir/{{ $pesanan->id }}/edit"    
                                class="inline-block border border-caramel text-caramel rounded-lg px-3 py-1.5 hover:bg-caramel hover:text-white">
@@ -55,44 +54,116 @@
         </table>
     </div>
 
-    {{-- Modal bukti transfer: di luar tabel supaya HTML valid --}}
+    {{-- Modal validasi bukti transfer: satu modal per pesanan, di luar tabel --}}
     @foreach ($pesanans as $pesanan)
-        <dialog id="modal-{{ $pesanan->id }}" class="m-auto w-full max-w-md rounded-xl backdrop:bg-espresso/70">
-            <div class="bg-espresso text-almond flex justify-between px-5 py-3">
-                <h3 class="font-semibold">Bukti Transfer — {{ $pesanan->kode_unik }}</h3>
-                <button type="button" onclick="this.closest('dialog').close()" class="text-xl">&times;</button>
+        <dialog id="validasi-{{ $pesanan->id }}" class="m-auto w-full max-w-5xl rounded-2xl text-espresso backdrop:bg-espresso/70">
+
+            {{-- Header --}}
+            <div class="bg-almond border-b border-caramel/30 flex items-center gap-3 px-7 py-5">
+                {{-- Ikon perisai (dari lucide.dev) --}}
+                <span class="bg-caramel/20 rounded-full p-2.5">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-chestnut">
+                        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                </span>
+                <h3 class="flex-1 text-xl font-semibold">Validasi Bukti Transfer — Pesanan {{ $pesanan->kode_unik }}</h3>
+                <button type="button" onclick="this.closest('dialog').close()" class="text-3xl">&times;</button>
             </div>
 
-            <div class="p-5 space-y-3">
-                <p>{{ $pesanan->nama_pelanggan }} · Meja {{ $pesanan->no_meja }}</p>
-                <p>
-                    Total tagihan:
-                    <span class="font-bold text-chestnut">
-                        Rp {{ number_format($pesanan->total_tagihan, 0, ',', '.') }}
-                    </span>
-                </p>
+            <div class="flex">
+                {{-- Kiri: gambar bukti + tombol zoom --}}
+                <div class="flex-1 bg-almond/50 p-7">
+                    <div class="bg-white border border-caramel/30 rounded-xl p-5">
+                        <div class="h-[360px] overflow-auto bg-almond rounded-lg">
+                            @if ($pesanan->bukti_transfer)
+                                <img src="{{ asset('storage/' . $pesanan->bukti_transfer) }}"
+                                     alt="Bukti transfer {{ $pesanan->kode_unik }}"
+                                     class="gambar-bukti w-full">
+                            @else
+                                <p class="pt-40 text-center text-espresso/60">Belum ada bukti transfer.</p>
+                            @endif
+                        </div>
 
-                <img src="{{ asset('storage/' . $pesanan->bukti_transfer) }}"
-                     alt="Bukti transfer {{ $pesanan->kode_unik }}"
-                     class="w-full max-h-[400px] object-contain rounded-lg bg-almond">
-
-                <div class="flex justify-end gap-3 pt-2">
-                    <form action="/kasir/{{ $pesanan->id }}/tolak" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <button class="border border-caramel text-caramel rounded-lg px-4 py-2 hover:bg-caramel hover:text-white">
-                            Tolak
-                        </button>
-                    </form>
-
-                    <form action="/kasir/{{ $pesanan->id }}/konfirmasi" method="POST">
-                        @csrf
-                        @method('PATCH')
-                        <button class="bg-chestnut text-white rounded-lg px-4 py-2">
-                            Konfirmasi
-                        </button>
-                    </form>
+                        <div class="flex justify-end mt-5">
+                            <div class="flex items-center gap-4 border border-caramel/30 rounded-full px-5 py-2">
+                                <button type="button" onclick="zoom(this, -25)" class="text-lg">−</button>
+                                <span class="persen w-12 text-center">100%</span>
+                                <button type="button" onclick="zoom(this, 25)" class="text-lg">+</button>
+                                <span class="h-5 border-l border-caramel/30"></span>
+                                <button type="button" onclick="zoom(this, 0)" class="font-semibold text-chestnut">Reset</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+
+                {{-- Kanan: data pesanan --}}
+                <div class="w-[420px] border-l border-caramel/30 p-7 space-y-4">
+                    <div class="border border-caramel/30 rounded-xl px-5 py-4 space-y-3 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-espresso/75">Nama Pelanggan</span>
+                            <span class="font-semibold">{{ $pesanan->nama_pelanggan }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-espresso/75">No. Meja</span>
+                            <span class="font-semibold">Meja {{ $pesanan->no_meja }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-espresso/75">Waktu</span>
+                            <span class="font-semibold">{{ $pesanan->created_at->timezone('Asia/Jakarta')->format('H:i') }} WIB</span>
+                        </div>
+                    </div>
+
+                    <h4 class="font-semibold">Rincian Item</h4>
+                    <div class="border border-caramel/30 rounded-xl px-5 divide-y divide-caramel/30 text-sm">
+                        @foreach ($pesanan->details as $detail)
+                            <div class="flex justify-between py-3">
+                                <span>{{ $detail->qty }}x {{ $detail->menu->nama_menu }}</span>
+                                <span>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
+                            </div>
+                        @endforeach
+
+                        {{-- Kode transfer = total tagihan dikurangi jumlah harga item --}}
+                        <div class="flex justify-between py-3 text-espresso/60">
+                            <span>Kode transfer</span>
+                            <span>+{{ $pesanan->total_tagihan - $pesanan->details->sum('subtotal') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="border border-caramel/30 rounded-xl px-5 py-4 space-y-3 text-sm">
+                        <div class="flex justify-between items-center">
+                            <span class="text-espresso/75">Total Tagihan Seharusnya</span>
+                            <span class="text-lg font-bold">Rp {{ number_format($pesanan->total_tagihan, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-espresso/75">Nominal Ditransfer</span>
+                            <span class="text-lg font-bold">Rp {{ number_format($pesanan->total_dibayar, 0, ',', '.') }}</span>
+                        </div>
+
+                        {{-- Cocok kalau nominal transfer sama dengan total tagihan --}}
+                        <div class="border-t border-caramel/30 pt-3 font-semibold">
+                            @if ($pesanan->total_dibayar == $pesanan->total_tagihan)
+                                <span class="text-green-700">✓ Nominal Cocok / Sesuai</span>
+                            @else
+                                <span class="text-red-700">✕ Nominal Tidak Sesuai</span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Footer: tombol tolak & konfirmasi --}}
+            <div class="bg-almond border-t border-caramel/30 flex justify-end gap-3 px-7 py-5">
+                <form action="/kasir/{{ $pesanan->id }}/tolak" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <button class="bg-red-700 text-white font-semibold rounded-full px-8 py-3">✕ Tolak</button>
+                </form>
+                <form action="/kasir/{{ $pesanan->id }}/konfirmasi" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <button class="bg-green-700 text-white font-semibold rounded-full px-8 py-3">✓ Konfirmasi</button>
+                </form>
             </div>
         </dialog>
     @endforeach
@@ -124,7 +195,7 @@
                             <button type="button"
                                     onclick="document.getElementById('tunai-{{ $pesanan->id }}').showModal()"
                                     class="bg-chestnut text-white rounded-lg px-3 py-1.5">
-                                Terima Bayar
+                                Validasi
                             </button>
                             <a href="/kasir/{{ $pesanan->id }}/edit"
                                class="inline-block border border-caramel text-caramel rounded-lg px-3 py-1.5 hover:bg-caramel hover:text-white">
@@ -145,48 +216,128 @@
 
     {{-- Modal bayar tunai: di luar tabel supaya HTML valid --}}
     @foreach ($tunais as $pesanan)
-        <dialog id="tunai-{{ $pesanan->id }}" class="m-auto w-full max-w-sm rounded-xl backdrop:bg-espresso/70">
-                        <div class="bg-espresso text-almond flex justify-between px-5 py-3">
-                            <h3 class="font-semibold">Bayar Tunai — {{ $pesanan->kode_unik }}</h3>
-                            <button type="button" onclick="this.closest('dialog').close()" class="text-xl">&times;</button>
+        <dialog id="tunai-{{ $pesanan->id }}" class="m-auto w-full max-w-5xl rounded-2xl text-espresso backdrop:bg-espresso/70">
+
+            {{-- Header --}}
+            <div class="bg-almond border-b border-caramel/30 flex items-center gap-3 px-7 py-5">
+                {{-- Ikon dompet (dari lucide.dev) --}}
+                <span class="bg-caramel/20 rounded-full p-2.5">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-chestnut">
+                        <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                        <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+                    </svg>
+                </span>
+                <h3 class="flex-1 text-xl font-semibold">Validasi Pembayaran Tunai — Pesanan {{ $pesanan->kode_unik }}</h3>
+                <button type="button" onclick="this.closest('dialog').close()" class="text-3xl">&times;</button>
+            </div>
+
+            {{-- Form membungkus isi + footer, karena input ada di kiri dan tombol submit di footer --}}
+            <form action="/kasir/{{ $pesanan->id }}/bayar-tunai" method="POST">
+                @csrf
+                @method('PATCH')
+
+                <div class="flex">
+                    {{-- Kiri: input uang diterima --}}
+                    <div class="flex-1 bg-almond/50 p-7">
+                        <div class="h-full bg-white border border-caramel/30 rounded-xl p-6 space-y-5">
+                            <div>
+                                <p class="text-sm text-espresso/75">Total tagihan</p>
+                                <p class="text-3xl font-bold text-chestnut">Rp {{ number_format($pesanan->total_tagihan, 0, ',', '.') }}</p>
+                            </div>
+
+                            <div class="border-t border-caramel/30 pt-5">
+                                <label for="uang-{{ $pesanan->id }}" class="block text-sm font-semibold mb-2">Uang diterima</label>
+                                <div class="flex items-center gap-3 border border-caramel/40 rounded-lg px-4 py-3 text-xl">
+                                    <span class="text-espresso/50">Rp</span>
+                                    <input type="number" name="uang_diterima" id="uang-{{ $pesanan->id }}"
+                                           min="{{ $pesanan->total_tagihan }}" required placeholder="0"
+                                           oninput="hitungKembalian(this, {{ $pesanan->total_tagihan }})"
+                                           class="w-full font-semibold outline-none">
+                                </div>
+                            </div>
+
+                            {{-- Teks & warnanya diubah oleh hitungKembalian() --}}
+                            <p class="kembalian rounded-lg px-4 py-3 font-semibold bg-almond text-espresso/60">Masukkan nominal uang.</p>
+                        </div>
+                    </div>
+
+                    {{-- Kanan: data pesanan --}}
+                    <div class="w-[420px] border-l border-caramel/30 p-7 space-y-4">
+                        <div class="border border-caramel/30 rounded-xl px-5 py-4 space-y-3 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-espresso/75">Nama Pelanggan</span>
+                                <span class="font-semibold">{{ $pesanan->nama_pelanggan }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-espresso/75">No. Meja</span>
+                                <span class="font-semibold">Meja {{ $pesanan->no_meja }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-espresso/75">Waktu</span>
+                                <span class="font-semibold">{{ $pesanan->created_at->timezone('Asia/Jakarta')->format('H:i') }} WIB</span>
+                            </div>
                         </div>
 
-                        <form action="/kasir/{{ $pesanan->id }}/bayar-tunai" method="POST" class="p-5 space-y-4">
-                            @csrf
-                            @method('PATCH')
+                        <h4 class="font-semibold">Rincian Item</h4>
+                        <div class="border border-caramel/30 rounded-xl px-5 divide-y divide-caramel/30 text-sm">
+                            @foreach ($pesanan->details as $detail)
+                                <div class="flex justify-between py-3">
+                                    <span>{{ $detail->qty }}x {{ $detail->menu->nama_menu }}</span>
+                                    <span>Rp {{ number_format($detail->subtotal, 0, ',', '.') }}</span>
+                                </div>
+                            @endforeach
+                        </div>
 
+                        <div class="border border-caramel/30 rounded-xl px-5 py-4 space-y-3 text-sm">
                             <div class="flex justify-between">
-                                <span>Total tagihan</span>
-                                <span class="font-bold text-chestnut">
-                                    Rp {{ number_format($pesanan->total_tagihan, 0, ',', '.') }}
-                                </span>
+                                <span class="text-espresso/75">Metode Bayar</span>
+                                <span class="font-semibold">Tunai</span>
                             </div>
-
-                            <div>
-                                <label for="uang-{{ $pesanan->id }}" class="block text-xs font-semibold mb-1">Uang diterima</label>
-                                <input type="number" name="uang_diterima" id="uang-{{ $pesanan->id }}"
-                                       min="{{ $pesanan->total_tagihan }}" required
-                                       oninput="hitungKembalian(this, {{ $pesanan->total_tagihan }})"
-                                       class="w-full border border-caramel/40 rounded-lg px-3 py-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-espresso/75">Total Tagihan</span>
+                                <span class="text-lg font-bold">Rp {{ number_format($pesanan->total_tagihan, 0, ',', '.') }}</span>
                             </div>
+                        </div>
+                    </div>
+                </div>
 
-                            <p class="kembalian font-semibold text-espresso/60">Masukkan nominal uang.</p>
-
-                            <div class="flex justify-end gap-3 pt-2">
-                                <button type="button" onclick="this.closest('dialog').close()"
-                                        class="border border-caramel text-caramel rounded-lg px-4 py-2 hover:bg-caramel hover:text-white">
-                                    Batal
-                                </button>
-                                <button type="submit" disabled
-                                        class="bg-chestnut text-white rounded-lg px-4 py-2 disabled:opacity-40">
-                                    Terima Bayar
-                                </button>
-                            </div>
-                        </form>
+                {{-- Footer: Batal & Terima Bayar (aktif kalau uang cukup) --}}
+                <div class="bg-almond border-t border-caramel/30 flex justify-end gap-3 px-7 py-5">
+                    <button type="button" onclick="this.closest('dialog').close()"
+                            class="bg-white border border-caramel text-caramel font-semibold rounded-full px-8 py-3">
+                        Batal
+                    </button>
+                    <button type="submit" disabled
+                            class="bg-green-700 text-white font-semibold rounded-full px-8 py-3 disabled:opacity-40">
+                        ✓ Terima Bayar
+                    </button>
+                </div>
+            </form>
         </dialog>
     @endforeach
 
     <script>
+        // Tombol zoom di modal validasi: ubah lebar gambar (100% = normal)
+        // ubah = +25 (perbesar), -25 (perkecil), 0 (reset)
+        function zoom(tombol, ubah) {
+            const dialog = tombol.closest('dialog');
+            const gambar = dialog.querySelector('.gambar-bukti');
+            const teks = dialog.querySelector('.persen');
+
+            let persen = parseInt(teks.textContent) + ubah;
+            if (ubah == 0) {
+                persen = 100;   // reset
+            }
+            if (persen < 25) {
+                persen = 25;    // batas paling kecil
+            }
+
+            teks.textContent = persen + '%';
+            if (gambar) {
+                gambar.style.width = persen + '%';
+            }
+        }
+
         // Dipanggil setiap kali angka di input "Uang diterima" berubah
         function hitungKembalian(input, total) {
             const form = input.closest('form');
@@ -198,11 +349,11 @@
 
             if (selisih < 0) {
                 teks.textContent = 'Uang kurang Rp ' + Math.abs(selisih).toLocaleString('id-ID');
-                teks.className = 'kembalian font-semibold text-chestnut';
+                teks.className = 'kembalian rounded-lg px-4 py-3 font-semibold bg-red-50 text-red-700';
                 tombol.disabled = true;
             } else {
                 teks.textContent = 'Kembalian: Rp ' + selisih.toLocaleString('id-ID');
-                teks.className = 'kembalian font-semibold text-green-700';
+                teks.className = 'kembalian rounded-lg px-4 py-3 font-semibold bg-green-50 text-green-700';
                 tombol.disabled = false;
             }
         }

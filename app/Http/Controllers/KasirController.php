@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\DetailPesanan;
 use App\Models\Menu;
 use App\Models\Pesanan; 
 use Illuminate\Http\Request;
 
-class KasirController extends Controller
-{
+class KasirController extends Controller{
       // Halaman antrean: GET /kasir
     public function index(){
 
         // Antrean 1: transfer yang menunggu dicek buktinya
-        $pesanans = Pesanan::where('status', 'menunggu_validasi')->get();
+        // with(): sekalian ambil item + menunya, untuk ditampilkan di modal validasi
+        $pesanans = Pesanan::with('details.menu')->where('status', 'menunggu_validasi')->get();
 
         // Antrean 2: tunai yang belum bayar
-        $tunais = Pesanan::where('metode_bayar', 'tunai')
+        $tunais = Pesanan::with('details.menu')->where('metode_bayar', 'tunai')
             ->where('status', 'menunggu_pembayaran')
             ->get();
 
@@ -38,7 +39,7 @@ class KasirController extends Controller
         return redirect('/kasir')->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' dikonfirmasi.');
     }
 
-     // Bukti transfer salah: PATCH /kasir/{pesanan}/tolak
+    // Bukti transfer salah: PATCH /kasir/{pesanan}/tolak
     public function tolak(Pesanan $pesanan){
         if ($pesanan->status != 'menunggu_validasi') {
             return redirect('/kasir')->with('pesan', 'Pesanan tidak bisa ditolak.');
@@ -50,10 +51,20 @@ class KasirController extends Controller
         return redirect('/kasir')->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' ditolak.');
     }
 
-    // Halaman edit: GET /kasir/{pesanan}/edit
-    public function edit(Pesanan $pesanan){
-        // Menu yang boleh ditambahkan: hanya yang tersedia
-        $menus = Menu::where('is_available', true)->get();
+    // Halaman edit: GET /kasir/{pesanan}/edit?kategori=..
+    public function edit(Request $request, Pesanan $pesanan){
+        // Tab kategori: kalau ada ?kategori=, tampilkan menu kategori itu saja
+        if ($request->kategori) {
+            $menus = Menu::where('category_id', $request->kategori)->get();
+        } else {
+            $menus = Menu::all();
+        }
+
+        $categories = Category::all();
+
+        // Jumlah tiap menu di pesanan ini, contoh: [menu_id 2 => qty 1]
+        // Dipakai untuk badge "×1" di kartu menu
+        $jumlah = $pesanan->details->pluck('qty', 'menu_id');
 
         // Hitung ringkasan
         $totalItem = $pesanan->details->sum('subtotal');
@@ -69,6 +80,8 @@ class KasirController extends Controller
         return view('kasir.edit', [
             'pesanan' => $pesanan,
             'menus' => $menus,
+            'categories' => $categories,
+            'jumlah' => $jumlah,
             'totalItem' => $totalItem,
             'kodeTransfer' => $kodeTransfer,
             'totalBaru' => $totalBaru,
@@ -77,24 +90,34 @@ class KasirController extends Controller
         ]);
     }
 
-     // Hapus item: DELETE /kasir/{pesanan}/item/{detail}
-    public function hapusItem(Pesanan $pesanan, DetailPesanan $detail){
+    // Kurangi qty: PATCH /kasir/{pesanan}/item/{detail}
+    public function kurangItem(Pesanan $pesanan, DetailPesanan $detail){
         // Pengaman: item harus milik pesanan ini
         if ($detail->pesanan_id != $pesanan->id) {
             abort(404);
         }
 
-        $detail->delete();
+        if ($detail->qty > 1) {
+            // Masih lebih dari 1: kurangi satu
+            $qty = $detail->qty - 1;
+            $detail->update([
+                'qty' => $qty,
+                'subtotal' => $detail->harga_satuan * $qty,
+            ]);
+        } else {
+            // Tinggal 1: hapus barisnya
+            $detail->delete();
+        }
+
         $this->hitungUlang($pesanan);
 
-        return back()->with('pesan', 'Item dihapus.');
+        return back();
     }
 
-    // Tambah item: POST /kasir/{pesanan}/item
+    // Tambah 1 porsi: POST /kasir/{pesanan}/item
     public function tambahItem(Request $request, Pesanan $pesanan){
         $request->validate([
             'menu_id' => 'required|exists:menus,id',
-            'qty' => 'required|integer|min:1',
         ]);
 
         $menu = Menu::find($request->menu_id);
@@ -103,44 +126,32 @@ class KasirController extends Controller
             return back()->with('pesan', 'Menu sedang tidak tersedia.');
         }
 
-        // Harga diambil dari tabel menus, bukan dari form
-        $pesanan->details()->create([
-            'menu_id' => $menu->id,
-            'qty' => $request->qty,
-            'harga_satuan' => $menu->harga,
-            'subtotal' => $menu->harga * $request->qty,
-        ]);
+        // Sudah ada di pesanan? Cari barisnya
+        $detail = $pesanan->details()->where('menu_id', $menu->id)->first();
+
+        if ($detail) {
+            // Sudah ada: qty +1, pakai harga lama
+            $qty = $detail->qty + 1;
+            $detail->update([
+                'qty' => $qty,
+                'subtotal' => $detail->harga_satuan * $qty,
+            ]);
+        } else {
+            // Belum ada: buat baris baru qty 1, harga dari tabel menus
+            $pesanan->details()->create([
+                'menu_id' => $menu->id,
+                'qty' => 1,
+                'harga_satuan' => $menu->harga,
+                'subtotal' => $menu->harga,
+            ]);
+        }
 
         $this->hitungUlang($pesanan);
 
-        return back()->with('pesan', $menu->nama_menu . ' ditambahkan.');
+        return back();
     }
 
-    // Perkiraan selisih untuk AJAX: GET /kasir/{pesanan}/hitung?menu_id=..&qty=..
-    public function hitung(Request $request, Pesanan $pesanan){
-        $request->validate([
-            'menu_id' => 'required|exists:menus,id',
-            'qty' => 'required|integer|min:1',
-        ]);
-
-        $menu = Menu::find($request->menu_id);
-
-        // Total sekarang + item yang akan ditambahkan (belum disimpan)
-        $totalItem = $pesanan->details->sum('subtotal') + ($menu->harga * $request->qty);
-        $totalBaru = $totalItem + $this->kodeTransfer($pesanan);
-
-        $selisih = null;
-        if ($pesanan->total_dibayar !== null) {
-            $selisih = $pesanan->total_dibayar - $totalBaru;
-        }
-
-        return response()->json([
-            'total_tagihan' => $totalBaru,
-            'selisih' => $selisih,
-        ]);
-    }
-
-     // Terima uang tunai: PATCH /kasir/{pesanan}/bayar-tunai
+    // Terima uang tunai: PATCH /kasir/{pesanan}/bayar-tunai
     public function bayarTunai(Request $request, Pesanan $pesanan){
         // Pengaman: hanya pesanan tunai yang belum bayar
         if ($pesanan->metode_bayar != 'tunai' || $pesanan->status != 'menunggu_pembayaran') {
@@ -166,7 +177,7 @@ class KasirController extends Controller
             'Pesanan ' . $pesanan->kode_unik . ' lunas. Kembalian: Rp ' . number_format($kembalian, 0, ',', '.'));
     }
 
-     // 3 digit kode transfer: hanya non-tunai. Tunai = 0.
+    // 3 digit kode transfer: hanya non-tunai. Tunai = 0.
      private function kodeTransfer(Pesanan $pesanan){
         if ($pesanan->metode_bayar == 'non-tunai') {
             return $pesanan->total_tagihan % 1000;
