@@ -91,10 +91,10 @@
                     </div>
                 @endif
 
-                <div class="grid items-start gap-6 lg:grid-cols-[minmax(300px,0.85fr)_minmax(0,1.5fr)]">
+                <div class="grid items-stretch gap-6 lg:grid-cols-[minmax(300px,0.85fr)_minmax(0,1.5fr)]">
                     <section
                         id="buat-akun"
-                        class="rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm sm:p-6"
+                        class="h-full rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm sm:p-6"
                     >
                         <div class="mb-6 flex items-start gap-3">
                             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
