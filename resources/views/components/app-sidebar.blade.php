@@ -40,14 +40,14 @@
                 Kelola akun
             </a>
         @elseif ($role === 'admin')
-            <a href="{{ route('menus.index') }}"
-               class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('menus.*') ? 'bg-white/10 text-white' : 'text-white/70' }}">
+            <a href="{{ route('admin.menus.index') }}"
+               class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('admin.menus.*') ? 'bg-white/10 text-white' : 'text-white/70' }}">
                 <span class="material-symbols-outlined text-xl" aria-hidden="true">restaurant_menu</span>
                 Kelola Menu
             </a>
 
-            <a href="{{ route('categories.index') }}"
-               class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('categories.*') ? 'bg-white/10 text-white' : 'text-white/70' }}">
+            <a href="{{ route('admin.categories.index') }}"
+               class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('admin.categories.*') ? 'bg-white/10 text-white' : 'text-white/70' }}">
                 <span class="material-symbols-outlined text-xl" aria-hidden="true">category</span>
                 Kelola Kategori
             </a>

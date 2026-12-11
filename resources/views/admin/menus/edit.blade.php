@@ -17,7 +17,7 @@
                 <h2 class="text-xs font-semibold uppercase tracking-wider text-[#f2ede7]">Form Edit Data Menu</h2>
             </div>
 
-            <form action="{{ route('menus.update', $menu->id) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
+            <form action="{{ route('admin.menus.update', $menu->id) }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -115,7 +115,7 @@
 
                 <!-- Tombol Aksi -->
                 <div class="flex items-center justify-end space-x-3 pt-3 border-t border-[#ab7843]/20">
-                    <a href="{{ route('menus.index') }}" 
+                    <a href="{{ route('admin.menus.index') }}"
                        class="px-4 py-2 rounded-lg border border-[#ab7843] text-[#552919] hover:bg-[#f2ede7] text-sm font-medium transition">
                         Batal
                     </a>

@@ -13,6 +13,7 @@
 <body class="min-h-screen bg-[#f2ede7] text-[#552919] antialiased">
     <div class="min-h-screen md:flex">
         <x-app-sidebar />
+
         <main class="min-w-0 flex-1 md:ml-64">
             <header class="flex items-center justify-between border-b border-[#ab7843]/20 bg-white px-5 py-4 sm:px-8">
                 <div>
@@ -80,6 +81,49 @@
                                 </p>
                                 <p class="mt-1 text-xs text-[#552919]/60">Diproses dan selesai</p>
                             </article>
+                        </section>
+
+                        <section class="overflow-hidden rounded-2xl border border-[#ab7843]/20 bg-white shadow-sm">
+                            <div class="border-b border-[#ab7843]/20 px-5 py-5 sm:px-6">
+                                <h2 class="font-semibold text-[#552919]">Konfirmasi pesanan per kasir</h2>
+                                <p class="mt-1 text-sm text-[#552919]/60">
+                                    Peringkat berdasarkan jumlah pesanan yang dikonfirmasi
+                                </p>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full min-w-[560px] text-left text-sm">
+                                    <thead class="bg-[#f2ede7] text-xs uppercase tracking-wide text-[#552919]/70">
+                                        <tr>
+                                            <th class="px-5 py-3 font-semibold">Peringkat</th>
+                                            <th class="px-5 py-3 font-semibold">Kasir</th>
+                                            <th class="px-5 py-3 text-right font-semibold">Pesanan dikonfirmasi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-[#ab7843]/15">
+                                        @forelse ($kasirs as $index => $kasir)
+                                            <tr class="transition hover:bg-[#f2ede7]/60">
+                                                <td class="px-5 py-4 font-semibold text-[#552919]">
+                                                    {{ $index + 1 }}
+                                                </td>
+                                                <td class="px-5 py-4">
+                                                    <p class="font-semibold text-[#552919]">{{ $kasir->name }}</p>
+                                                    <p class="mt-1 text-xs text-[#552919]/60">{{ $kasir->email }}</p>
+                                                </td>
+                                                <td class="px-5 py-4 text-right font-semibold text-[#552919]">
+                                                    {{ number_format($kasir->pesanans_count, 0, ',', '.') }}
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td colspan="3" class="px-5 py-12 text-center text-sm text-[#552919]/60">
+                                                    Belum ada akun kasir.
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
                         </section>
 
                         <section id="transaksi"

@@ -13,6 +13,8 @@
 
     <div class="bg-white rounded-xl shadow-sm overflow-hidden">
         <table class="w-full text-left text-sm">
+    <div class="overflow-x-auto rounded-xl bg-white shadow-sm mb-10">
+        <table class="min-w-[760px] w-full text-left text-sm">
             <thead class="bg-caramel/20 font-semibold">
                 <tr>
                     <th class="px-4 py-3">Kode</th>

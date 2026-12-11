@@ -17,7 +17,7 @@ class MenuController extends Controller
         $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'no_meja' => ['required', 'integer', 'min:1'],
+            'no_meja' => ['required', 'integer', 'min:1', 'max:20'],
         ]);
 
         // Mengambil semua kategori beserta jumlah menunya
@@ -72,6 +72,7 @@ class MenuController extends Controller
             }
         }
 
+        // Simpan nomor meja ke session
         session(['no_meja' => $no_meja]);
 
         return view('customer.menu', compact(
