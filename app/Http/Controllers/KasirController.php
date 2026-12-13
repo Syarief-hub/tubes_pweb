@@ -117,6 +117,25 @@ class KasirController extends Controller
         return back();
     }
 
+    public function hapusItem(Pesanan $pesanan, DetailPesanan $detail)
+    {
+        if ($detail->pesanan_id != $pesanan->id) {
+            abort(404);
+        }
+
+        if (!$this->bisaDiedit($pesanan)) {
+            return redirect('/kasir')->with('pesan', 'Pesanan ini sudah tidak bisa diubah.');
+        }
+
+        $kodeTransfer = $this->kodeTransfer($pesanan);
+
+        $detail->delete();
+
+        $this->hitungUlang($pesanan, $kodeTransfer);
+
+        return back();
+    }
+
     // Tambah 1 porsi: POST /kasir/{pesanan}/item
     public function tambahItem(Request $request, Pesanan $pesanan)
     {
