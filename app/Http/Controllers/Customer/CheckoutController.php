@@ -24,17 +24,7 @@ class CheckoutController extends Controller
         $confirmation = session('checkout_confirmation');
         if ($confirmation) {
 
-            return view('customer.checkout', [
-                'cartItems' => collect(),
-                'totalItems' => 0,
-                'totalPrice' => 0,
-                'tax' => 0,
-                'grandTotal' => $confirmation['total_tagihan'],
-                'kodeNominalTransfer' => 0,
-                'totalTransfer' => 0,
-                'noMeja' => session('no_meja'),
-                'cartNote' => '',
-            ]);
+            return view('customer.checkout');
         }
 
         // Memeriksa apakah keranjang kosong
@@ -101,10 +91,10 @@ class CheckoutController extends Controller
         $totalPrice = $cartItems->sum('subtotal');
 
         // 7. Menghitung pajak
-        $tax = (int) round($totalPrice * 0.10);
+        $pajak = (int) round($totalPrice * 0.10);
 
         // 8. Menghitung total pembayaran
-        $grandTotal = $totalPrice + $tax;
+        $grandTotal = $totalPrice + $pajak;
 
         // 10. Membuat kode nominal transfer jika belum tersedia
         if (!session()->has('kode_nominal_transfer')) {
@@ -137,7 +127,7 @@ class CheckoutController extends Controller
             'cartItems',
             'totalItems',
             'totalPrice',
-            'tax',
+            'pajak',
             'grandTotal',
             'kodeNominalTransfer',
             'totalTransfer',
@@ -175,11 +165,11 @@ class CheckoutController extends Controller
         }
 
         // Memastikan nomor meja tersedia
-        // if (blank($noMeja)) {
-        //     return redirect()
-        //         ->route('customer.cart')
-        //         ->with('error', 'Nomor meja tidak ditemukan.');
-        // }
+        if (blank($noMeja)) {
+            return redirect()
+                ->route('customer.cart')
+                ->with('error', 'Nomor meja tidak ditemukan.');
+        }
 
         // 3. Memastikan kode nominal tersedia untuk non-tunai
         $kodeNominalTransfer = 0;
@@ -239,7 +229,6 @@ class CheckoutController extends Controller
 
                 // Mengambil dan mengunci menu dari database
                 $menus = Menu::whereIn('id', $menuIds)
-                    ->lockForUpdate()
                     ->get()
                     ->keyBy('id');
 
@@ -267,8 +256,7 @@ class CheckoutController extends Controller
 
                     // Mengambil dan memvalidasi jumlah
                     $qty = filter_var(
-                        $cartItem['qty'] ?? null,
-                        FILTER_VALIDATE_INT
+                        $cartItem['qty'] ?? null, FILTER_VALIDATE_INT
                     );
 
                     if ($qty === false || $qty < 1) {
@@ -347,7 +335,7 @@ class CheckoutController extends Controller
                 }
 
                 return $pesanan;
-            }, 3);
+            });
         } catch (ValidationException $e) {
 
             // Menghapus file jika transaksi database gagal
@@ -377,8 +365,6 @@ class CheckoutController extends Controller
             'kode_nominal_transfer',
         ]);
 
-        // Session no_meja tetap dipertahankan
-
         // 7. Mengarahkan pelanggan ke modal konfirmasi
         return redirect()
             ->route('customer.checkout')
@@ -397,7 +383,6 @@ class CheckoutController extends Controller
     private function generateKodeUnik(): string
     {
         do {
-
             $kode = 'RQR-' . Str::upper(Str::random(8));
         } while (
             Pesanan::where('kode_unik', $kode)->exists()
