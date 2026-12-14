@@ -17,6 +17,7 @@ class AddMenuButton extends Component
         $this->menuId = $menuId;
     }
 
+
     // Logika menambahkan menu ke keranjang
     public function add(): void
     {
@@ -60,6 +61,7 @@ class AddMenuButton extends Component
         // 8. Memberitahu komponen lain bahwa cart berubah
         $this->dispatch('cart-updated');
     }
+    
 
     public function render()
     {

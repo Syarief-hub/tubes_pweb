@@ -54,33 +54,13 @@ class MenuController extends Controller
         // Menghitung seluruh menu
         $totalMenu = Menu::count();
 
-        //UNTUK MENGHITUNG JUMLAH MENU YANG ADA DI KERANJANG
-        // Mengambil data keranjang dari Session
-        $cart = session('cart', []);
-
-        // Inisialisasi jumlah item dan total harga
-        $cartCount = 0;
-        $totalPrice = 0;
-
-        // Menghitung isi keranjang
-        if (!empty($cart)) {
-            $cartMenus = Menu::whereIn('id', array_keys($cart))->get();
-            foreach ($cartMenus as $menu) {
-                $qty = (int) ($cart[$menu->id]['qty'] ?? 0);
-                $cartCount += $qty;
-                $totalPrice += $menu->harga * $qty;
-            }
-        }
-
         // Simpan nomor meja ke session
         session(['no_meja' => $no_meja]);
 
         return view('customer.menu', compact(
             'categories',
             'menus',
-            'totalMenu',
-            'cartCount',
-            'totalPrice'
+            'totalMenu'
         ));
     }
 }

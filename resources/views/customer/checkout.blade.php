@@ -533,7 +533,7 @@
     @if (session('checkout_confirmation'))
 
         @php
-            $confirmation = session('checkout_confirmation');
+            $confirmation = session('checkout_confirmation');   
             $isTunai = $confirmation['metode_bayar'] === 'tunai';
         @endphp
 

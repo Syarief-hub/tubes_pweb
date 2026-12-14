@@ -357,7 +357,6 @@
                 {{-- Checkout akan dihubungkan pada tahap berikutnya --}}
                 <a href="{{ route('customer.checkout') }}"
                     class="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#a93800] px-4 py-4 text-sm font-semibold text-white transition hover:bg-[#913100] active:scale-[0.98]">
-
                     Lanjut ke Pembayaran
                     <span class="text-lg">→</span>
 
