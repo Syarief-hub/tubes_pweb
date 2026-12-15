@@ -256,7 +256,8 @@ class CheckoutController extends Controller
 
                     // Mengambil dan memvalidasi jumlah
                     $qty = filter_var(
-                        $cartItem['qty'] ?? null, FILTER_VALIDATE_INT
+                        $cartItem['qty'] ?? null,
+                        FILTER_VALIDATE_INT
                     );
 
                     if ($qty === false || $qty < 1) {
@@ -357,6 +358,30 @@ class CheckoutController extends Controller
                 ->withInput()
                 ->with('error', 'Pesanan gagal disimpan. Silakan coba kembali.');
         }
+
+
+        // FITUR BARU
+        // Menyimpan ID pesanan ke riwayat session
+        $orderIds = session()->get('customer_order_ids', []);
+
+        if (!is_array($orderIds)) {
+            $orderIds = [];
+        }
+
+        $orderIds[] = $pesanan->id;
+
+        session()->put(
+            'customer_order_ids',
+            array_values(array_unique($orderIds))
+        );
+
+        // Riwayat berlaku 12 jam sejak pesanan terakhir
+        session()->put(
+            'history_exp',
+            now()->addHours(12)->timestamp
+        );
+
+        
 
         // 6. Membersihkan Session setelah transaksi berhasil
         session()->forget([
