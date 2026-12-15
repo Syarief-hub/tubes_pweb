@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Redirect;
 
 class OwnerUserController extends Controller
 {
@@ -19,7 +17,7 @@ class OwnerUserController extends Controller
         return view('owner.accounts.index', compact('users'));
     }
 
-    public function store(Request $request): RedirectResponse {
+    public function store(Request $request) {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
@@ -39,7 +37,7 @@ class OwnerUserController extends Controller
             ->with('success', 'Akun berhasil dibuat.');
     }
 
-    public function destroy(int $userId): RedirectResponse {
+    public function destroy(int $userId) {
         $user = User::query()
             ->whereIn('role', ['admin', 'kasir'])
             ->findOrFail($userId);
