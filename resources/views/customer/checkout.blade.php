@@ -19,7 +19,7 @@
                         @endforeach
                     </div>
                 @endif
-
+                
                 {{-- 1. INFORMASI PELANGGAN --}}
                 <section class="rounded-xl border border-[#f0e3dc] bg-white p-3">
 
