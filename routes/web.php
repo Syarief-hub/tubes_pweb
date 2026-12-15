@@ -22,8 +22,7 @@ Route::get('/', function () {
 
 // Rute customer.
 Route::name('customer.')->group(function () {
-    Route::get('/menu/{no_meja}', [MenuController::class, 'index'])->name('menu');
-
+    Route::get('/menu/{no_meja}', [MenuController::class, 'index'])->name('menu');    
     Route::get('/menu', function () {
         return redirect()->route('customer.menu', [
             'no_meja' => session('no_meja', 1),
@@ -46,12 +45,47 @@ Route::name('customer.')->group(function () {
         ->name('pesanan.search');
 });
 
+// ----------------------------------------------------
+// Autentikasi (Auth)
+// ----------------------------------------------------
 // Rute autentikasi.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'index'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 });
 
+// ----------------------------------------------------
+// Grup Route Owner
+// ----------------------------------------------------
+Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
+    Route::get('/dashboard', [OwnerController::class, 'index'])->name('dashboard');
+    Route::get('/accounts', [OwnerUserController::class, 'index'])->name('accounts.index');
+    Route::post('/accounts', [OwnerUserController::class, 'store'])->name('accounts.store');
+    Route::delete('/accounts/{userId}', [OwnerUserController::class, 'destroy'])->name('accounts.destroy');
+});
+
+// ----------------------------------------------------
+// Grup Route Admin
+// ----------------------------------------------------
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('categories', CategoryController::class);
+    Route::resource('menus', AdminMenuController::class);
+    Route::patch('/menus/{menu}/toggle-stock', [AdminMenuController::class, 'toggleStock'])->name('menus.toggleStock');
+});
+
+// ----------------------------------------------------
+// Grup Route Kasir
+// ----------------------------------------------------
+Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->controller(KasirController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::patch('/{pesanan}/konfirmasi', 'konfirmasi')->name('konfirmasi');
+    Route::patch('/{pesanan}/tolak', 'tolak')->name('tolak');
+    Route::patch('/{pesanan}/bayar-tunai', 'bayarTunai')->name('bayar-tunai');
+    Route::get('/{pesanan}/edit', 'edit')->name('edit');
+    Route::delete('/{pesanan}/item/{detail}', 'hapusItem')->name('hapus-item');
+    Route::post('/{pesanan}/item', 'tambahItem')->name('tambah-item');
+    Route::get('/{pesanan}/hitung', 'hitung')->name('hitung');
+});
 Route::middleware('auth')->post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->name('logout');
 

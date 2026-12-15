@@ -237,7 +237,7 @@
                             </span>
 
                             <span class="text-xs font-semibold text-[#382a25]">
-                                Rp {{ number_format($tax, 0, ',', '.') }}
+                                Rp {{ number_format($pajak, 0, ',', '.') }}
                             </span>
 
                         </div>
@@ -533,7 +533,7 @@
     @if (session('checkout_confirmation'))
 
         @php
-            $confirmation = session('checkout_confirmation');
+            $confirmation = session('checkout_confirmation');   
             $isTunai = $confirmation['metode_bayar'] === 'tunai';
         @endphp
 
@@ -674,7 +674,6 @@
                     copyButton.addEventListener('click', async function() {
 
                         try {
-
                             await navigator.clipboard.writeText(
                                 orderCode.textContent.trim()
                             );
@@ -687,8 +686,6 @@
             });
         </script>
     @endif
-
-
 
 
     {{-- JAVASCRIPT METODE PEMBAYARAN --}}

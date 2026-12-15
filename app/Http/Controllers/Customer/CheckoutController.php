@@ -20,25 +20,12 @@ class CheckoutController extends Controller
         // 1. Mengambil keranjang dari Session
         $cart = session()->get('cart', []);
 
-
         // Memeriksa apakah ada konfirmasi checkout
         $confirmation = session('checkout_confirmation');
         if ($confirmation) {
 
-            return view('customer.checkout', [
-                'cartItems' => collect(),
-                'totalItems' => 0,
-                'totalPrice' => 0,
-                'tax' => 0,
-                'serviceFee' => 0,
-                'grandTotal' => $confirmation['total_tagihan'],
-                'kodeNominalTransfer' => 0,
-                'totalTransfer' => 0,
-                'noMeja' => session('no_meja'),
-                'cartNote' => '',
-            ]);
+            return view('customer.checkout');
         }
-
 
         // Memeriksa apakah keranjang kosong
         if (empty($cart)) {
@@ -51,11 +38,9 @@ class CheckoutController extends Controller
         $menuIds = array_keys($cart);
 
         // 3. Mengambil data menu terbaru dari database
-        $menus = Menu::with('category')
-            ->whereIn('id', $menuIds)
-            ->get();
+        $menus = Menu::whereIn('id', $menuIds)->get();
 
-        // Memeriksa apakah ada menu yang sudah dihapus
+        // Memeriksa apakah ada menu yang sudah dihapus didatabase
         $foundIds = $menus->pluck('id')
             ->map(fn($id) => (string) $id)
             ->all();
@@ -71,7 +56,7 @@ class CheckoutController extends Controller
             }
             session()->put('cart', $cart);
             return redirect()
-                ->route('customer.cart.index')
+                ->route('customer.cart')
                 ->with('error', 'Ada menu yang sudah tidak tersedia. Periksa kembali keranjang.');
         }
 
@@ -83,18 +68,21 @@ class CheckoutController extends Controller
         }
 
         // 5. Menghitung subtotal setiap menu
-        $cartItems = $menus->map(function ($menu) use ($cart) {
+        $cartItems = $menus
+            ->map(function ($menu) use ($cart) {
 
-            $menu->qty = (int) ($cart[$menu->id]['qty'] ?? 0);
+                $menu->qty = (int) ($cart[$menu->id]['qty'] ?? 0);
 
-            $menu->subtotal = $menu->harga * $menu->qty;
+                $menu->subtotal = $menu->harga * $menu->qty;
 
-            return $menu;
-        })->filter(fn($menu) => $menu->qty > 0)->values();
+                return $menu;
+            })
+            ->filter(fn($menu) => $menu->qty > 0)
+            ->values();
 
         if ($cartItems->isEmpty()) {
             return redirect()
-                ->route('customer.cart.index')
+                ->route('customer.cart')
                 ->with('error', 'Keranjang tidak memiliki item yang valid.');
         }
 
@@ -103,10 +91,10 @@ class CheckoutController extends Controller
         $totalPrice = $cartItems->sum('subtotal');
 
         // 7. Menghitung pajak
-        $tax = (int) round($totalPrice * 0.10);
+        $pajak = (int) round($totalPrice * 0.10);
 
         // 8. Menghitung total pembayaran
-        $grandTotal = $totalPrice + $tax;
+        $grandTotal = $totalPrice + $pajak;
 
         // 10. Membuat kode nominal transfer jika belum tersedia
         if (!session()->has('kode_nominal_transfer')) {
@@ -139,7 +127,7 @@ class CheckoutController extends Controller
             'cartItems',
             'totalItems',
             'totalPrice',
-            'tax',
+            'pajak',
             'grandTotal',
             'kodeNominalTransfer',
             'totalTransfer',
@@ -241,7 +229,6 @@ class CheckoutController extends Controller
 
                 // Mengambil dan mengunci menu dari database
                 $menus = Menu::whereIn('id', $menuIds)
-                    ->lockForUpdate()
                     ->get()
                     ->keyBy('id');
 
@@ -269,8 +256,7 @@ class CheckoutController extends Controller
 
                     // Mengambil dan memvalidasi jumlah
                     $qty = filter_var(
-                        $cartItem['qty'] ?? null,
-                        FILTER_VALIDATE_INT
+                        $cartItem['qty'] ?? null, FILTER_VALIDATE_INT
                     );
 
                     if ($qty === false || $qty < 1) {
@@ -349,7 +335,7 @@ class CheckoutController extends Controller
                 }
 
                 return $pesanan;
-            }, 3);
+            });
         } catch (ValidationException $e) {
 
             // Menghapus file jika transaksi database gagal
@@ -379,8 +365,6 @@ class CheckoutController extends Controller
             'kode_nominal_transfer',
         ]);
 
-        // Session no_meja tetap dipertahankan
-
         // 7. Mengarahkan pelanggan ke modal konfirmasi
         return redirect()
             ->route('customer.checkout')
@@ -399,7 +383,6 @@ class CheckoutController extends Controller
     private function generateKodeUnik(): string
     {
         do {
-
             $kode = 'RQR-' . Str::upper(Str::random(8));
         } while (
             Pesanan::where('kode_unik', $kode)->exists()

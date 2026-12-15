@@ -13,7 +13,7 @@
     
             this.timer = setTimeout(() => {
                 this.show = false;
-            }, 1000);
+            }, 1100);
         }
     }" x-on:cart-updated.window="notify($event.detail)" x-show="show"
         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2"

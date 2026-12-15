@@ -1,16 +1,16 @@
 @extends('customer.layouts')
 
-@section('title', 'Katalog Menu - NafilCafe & Resto')
+@section('title', 'NafilCafe & Resto')
 @section('subtitle', 'Katalog Menu')
 
 @section('content')
 
     {{-- Notifikasi berhasil --}}
-    @if (session('success'))
+    {{-- @if (session('success'))
         <div class="mx-4 mt-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700" role="status">
             {{ session('success') }}
         </div>
-    @endif
+    @endif --}}
 
     {{-- Notifikasi gagal --}}
     @if (session('error'))
@@ -26,7 +26,13 @@
 
             <div class="relative z-10">
                 <div class="mb-2 flex items-center gap-2 text-xs font-medium tracking-wider">
-                    <span>♨</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0"
+                        aria-hidden="true">
+                        <path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3" />
+                        <path d="M7 11v10" />
+                        <path d="M15 3v18M15 3c3 1.5 4.5 4 4.5 7H15" />
+                    </svg>
                     <span>MEJA {{ session('no_meja', 'BUG') }} • SANTAP DI TEMPAT</span>
                 </div>
 

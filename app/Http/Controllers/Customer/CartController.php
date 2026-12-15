@@ -54,42 +54,42 @@ class CartController extends Controller
     }
 
 
-    public function add(Request $request)
-    {
-        //Validasi ID menu
-        $request->validate([
-            'menu_id' => 'required|integer|exists:menus,id',
-        ]);
+    // public function add(Request $request)
+    // {
+    //     //Validasi ID menu
+    //     $request->validate([
+    //         'menu_id' => 'required|integer|exists:menus,id',
+    //     ]);
 
-        //Ambil id menu dari database
-        $menu = Menu::findOrFail($request->menu_id);
+    //     //Ambil id menu dari database
+    //     $menu = Menu::findOrFail($request->menu_id);
 
-        //Periksa ketersediaan menu
-        if (!$menu->is_available) {
-            return back()->with('eror', 'Maaf menu sedang tidak tersedia');
-        }
+    //     //Periksa ketersediaan menu
+    //     if (!$menu->is_available) {
+    //         return back()->with('eror', 'Maaf menu sedang tidak tersedia');
+    //     }
 
-        //Ambil data keranjang dari session
-        $cart = session()->get('cart', []);
+    //     //Ambil data keranjang dari session
+    //     $cart = session()->get('cart', []);
 
-        //ambil ID menu
-        $menuId = $menu->id;
+    //     //ambil ID menu
+    //     $menuId = $menu->id;
 
-        //jika menu sudah ada, tambah kuantitas
-        if (isset($cart[$menuId])) {
-            $cart[$menuId]['qty']++;
-        } else {
-            //jika menu belum ada, tambahkan sebagai item baru
-            $cart[$menuId] = [
-                'qty' => 1,
-            ];
-        }
+    //     //jika menu sudah ada, tambah kuantitas
+    //     if (isset($cart[$menuId])) {
+    //         $cart[$menuId]['qty']++;
+    //     } else {
+    //         //jika menu belum ada, tambahkan sebagai item baru
+    //         $cart[$menuId] = [
+    //             'qty' => 1,
+    //         ];
+    //     }
 
-        //Simpan kembali ke session
-        session()->put('cart', $cart);
+    //     //Simpan kembali ke session
+    //     session()->put('cart', $cart);
 
-        return back()->with('success', 'Menu berhasil ditambahkan ke keranjang');
-    }
+    //     return back()->with('success', 'Menu berhasil ditambahkan ke keranjang');
+    // }
 
     public function saveNote(Request $request)
     {
@@ -167,7 +167,7 @@ class CartController extends Controller
     public function clear()
     {
         //Hapus semua item dari keranjang
-        session()->forget('cart');
+        session()->forget(['cart', 'cart_note']);
 
         return back()->with('success', 'Keranjang berhasil dikosongkan');
     }
