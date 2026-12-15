@@ -28,7 +28,7 @@ class Pesanan extends Model
     /**
      * Satu pesanan punya banyak detail item pesanan.
      */
-    public function detailPesanans(): HasMany
+    public function details(): HasMany
     {
         return $this->hasMany(DetailPesanan::class, 'pesanan_id');
     }
