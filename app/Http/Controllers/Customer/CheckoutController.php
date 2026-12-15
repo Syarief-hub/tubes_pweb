@@ -331,7 +331,7 @@ class CheckoutController extends Controller
 
                 // Menyimpan seluruh detail menu
                 foreach ($detailItems as $detail) {
-                    $pesanan->detailPesanans()->create($detail);
+                    $pesanan->details()->create($detail);
                 }
 
                 return $pesanan;

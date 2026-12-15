@@ -35,7 +35,7 @@ class PesananController extends Controller
 
         // 3. Mencari pesanan beserta detail dan menu
         $pesanan = Pesanan::with([
-            'detailPesanans.menu'
+            'details.menu'
         ])
         ->where('kode_unik', $kodeUnik)
         ->first();

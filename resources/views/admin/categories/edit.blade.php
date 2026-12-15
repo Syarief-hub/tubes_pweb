@@ -17,7 +17,7 @@
                 <h2 class="text-xs font-semibold uppercase tracking-wider text-[#f2ede7]">Form Edit Data Kategori</h2>
             </div>
 
-            <form action="{{ route('categories.update', $category->id) }}" method="POST" class="p-6 space-y-5">
+            <form action="{{ route('admin.categories.update', $category->id) }}" method="POST" class="p-6 space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -39,7 +39,7 @@
 
                 <!-- Tombol Aksi -->
                 <div class="flex items-center justify-end space-x-3 pt-2">
-                    <a href="{{ route('categories.index') }}" 
+                    <a href="{{ route('admin.categories.index') }}"
                        class="px-4 py-2 rounded-lg border border-[#ab7843] text-[#552919] hover:bg-[#f2ede7] text-sm font-medium transition">
                         Batal
                     </a>

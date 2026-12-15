@@ -11,7 +11,7 @@
                 <h1 class="text-2xl font-bold text-[#552919]">Kelola Kategori Menu</h1>
                 <p class="text-sm text-[#552919]/75">Daftar kategori makanan dan minuman</p>
             </div>
-            <a href="{{ route('categories.create') }}" 
+            <a href="{{ route('admin.categories.create') }}"
                class="bg-[#64120c] hover:bg-[#552919] text-[#f2ede7] font-medium px-4 py-2 rounded-lg shadow-sm transition">
                 + Tambah Kategori
             </a>
@@ -40,11 +40,11 @@
                             <td class="py-4 px-6 font-medium text-[#552919]/70">{{ $index + 1 }}</td>
                             <td class="py-4 px-6 font-semibold text-[#552919]">{{ $category->nama_kategori }}</td>
                             <td class="py-4 px-6 text-right space-x-2">
-                                <a href="{{ route('categories.edit', $category->id) }}" 
+                                <a href="{{ route('admin.categories.edit', $category->id) }}"
                                    class="inline-block bg-[#ab7843] hover:bg-[#552919] text-white px-3 py-1.5 rounded-md text-xs font-medium transition">
                                     Edit
                                 </a>
-                                <form action="{{ route('categories.destroy', $category->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
+                                <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus kategori ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" 
