@@ -322,7 +322,10 @@ class KasirController extends Controller
         $updated = Pesanan::query()
             ->whereKey($pesanan->id)
             ->where('status', 'diproses') // pengaman: hanya dari diproses
-            ->update(['status' => 'selesai']);
+            ->update([
+                'status' => 'selesai',
+                'kasir_id' => Auth::id(),
+            ]);
 
         if ($updated === 0) {
             return back()->with('error', 'Pesanan ini tidak sedang diproses.');
