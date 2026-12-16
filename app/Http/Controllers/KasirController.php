@@ -33,29 +33,35 @@ class KasirController extends Controller
 
     // Halaman riwayat: GET /kasir/riwayat?tanggal=..&cari=..
     public function riwayat(Request $request){
-        $tanggal = $request->tanggal ?? today()->toDateString();
+    $status = match ($request->status) {
+        'selesai' => 'selesai',
+        'batal', 'ditolak' => 'batal',
+        default => 'diproses',
+    };
+    
+    // Tanggal kosong = tampilkan semua tanggal.
+    $tanggal = $request->filled('tanggal') ? $request->tanggal : null;
 
-        // Pesanan yang sudah keluar dari antrean kasir
-        $query = Pesanan::with('details.menu', 'kasir')
-            ->whereIn('status', ['diproses', 'selesai', 'batal'])
-            ->whereDate('created_at', $tanggal);
+    $query = Pesanan::with('details.menu', 'kasir')
+        ->where('status', $status);
 
-        // Cari berdasarkan kode unik atau nama pelanggan
-        if ($request->cari) {
-            $query->where(function ($q) use ($request) {
-                $q->where('kode_unik', 'like', '%' . $request->cari . '%')
-                    ->orWhere('nama_pelanggan', 'like', '%' . $request->cari . '%');
-            });
-        }
-
-        // Pesanan terbaru di atas
-        $pesanans = $query->latest()->get();
-
-        return view('kasir.riwayat', [
-            'pesanans' => $pesanans,
-            'tanggal' => $tanggal,
-        ]);
+    if ($status !== 'diproses' && $tanggal) {
+        $query->whereDate('created_at', $tanggal);
     }
+
+    if ($request->filled('cari')) {
+        $query->where(function ($q) use ($request) {
+            $q->where('kode_unik', 'like', '%' . $request->cari . '%')
+                ->orWhere('nama_pelanggan', 'like', '%' . $request->cari . '%');
+        });
+    }
+
+    $pesanans = $status === 'diproses'
+        ? $query->oldest()->get()
+        : $query->latest()->get();
+
+    return view('kasir.riwayat', compact('pesanans', 'tanggal', 'status'));
+}
 
     // Bukti transfer benar: PATCH /kasir/{pesanan}/konfirmasi
     public function konfirmasi(Pesanan $pesanan){
@@ -296,5 +302,32 @@ class KasirController extends Controller
         $pesanan->update([
             'total_tagihan' => $totalItem + $this->pajak($totalItem)
         ]);
+    }
+
+
+
+    // tambahan
+    public function diproses()
+    {
+        $pesanans = Pesanan::with('details.menu')
+            ->where('status', 'diproses')
+            ->oldest() // yang paling lama menunggu di atas, seperti antrean dapur
+            ->get();
+
+        return view('kasir.diproses', compact('pesanans'));
+    }
+
+    public function selesai(Pesanan $pesanan)
+    {
+        $updated = Pesanan::query()
+            ->whereKey($pesanan->id)
+            ->where('status', 'diproses') // pengaman: hanya dari diproses
+            ->update(['status' => 'selesai']);
+
+        if ($updated === 0) {
+            return back()->with('error', 'Pesanan ini tidak sedang diproses.');
+        }
+
+        return back()->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' selesai.');
     }
 }

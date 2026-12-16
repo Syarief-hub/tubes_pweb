@@ -10,7 +10,7 @@ class OwnerController extends Controller
     public function index()
     {
         $orders = Pesanan::query()
-            ->whereIn('status', ['diproses', 'selesai']);
+            ->whereIn('status', ['selesai']);
 
         $total = (clone $orders)->sum('total_tagihan');
         $selesai = (clone $orders)->where('status', 'selesai')->count();
