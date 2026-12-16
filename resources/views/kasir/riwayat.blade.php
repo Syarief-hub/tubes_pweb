@@ -6,13 +6,38 @@
 
     <h2 class="text-2xl font-bold mb-6">Riwayat Pesanan</h2>
 
+    <div class="flex flex-wrap gap-2 mb-4">
+        <a href="{{ route('kasir.riwayat', ['status' => 'diproses']) }}"
+            class="rounded-lg px-4 py-2 text-sm {{ $status === 'diproses' ? 'bg-chestnut text-white' : 'bg-white' }}">
+            Sedang Diproses
+        </a>
+        <a href="{{ route('kasir.riwayat', ['status' => 'selesai']) }}"
+            class="rounded-lg px-4 py-2 text-sm {{ $status === 'selesai' ? 'bg-chestnut text-white' : 'bg-white' }}">
+            Selesai
+        </a>
+        <a href="{{ route('kasir.riwayat', ['status' => 'batal']) }}"
+            class="rounded-lg px-4 py-2 text-sm {{ $status === 'batal' ? 'bg-chestnut text-white' : 'bg-white' }}">
+            Ditolak
+        </a>
+    </div>
+
     {{-- Form filter: dikirim lewat GET, jadi muncul di URL --}}
     <form method="GET" action="{{ route('kasir.riwayat') }}" class="flex flex-wrap gap-3 mb-6">
-        <input type="date" name="tanggal" value="{{ $tanggal }}"
-               class="rounded-lg border border-caramel/40 bg-white px-3 py-2 text-sm">
+        <input type="hidden" name="status" value="{{ $status }}">
+
+        @if ($status !== 'diproses')
+            <input type="date" name="tanggal" value="{{ $tanggal }}"
+                class="rounded-lg border border-caramel/40 bg-white px-3 py-2 text-sm">
+        @endif
+
         <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari kode / nama pelanggan"
-               class="rounded-lg border border-caramel/40 bg-white px-3 py-2 text-sm">
+            class="rounded-lg border border-caramel/40 bg-white px-3 py-2 text-sm">
         <button type="submit" class="bg-chestnut text-white rounded-lg px-4 py-2 text-sm">Cari</button>
+
+        @if ($tanggal || request('cari'))
+            <a href="{{ route('kasir.riwayat', ['status' => $status]) }}"
+                class="rounded-lg bg-white px-4 py-2 text-sm">Reset</a>
+        @endif
     </form>
 
     <div class="overflow-x-auto rounded-xl bg-white shadow-sm">
@@ -28,6 +53,7 @@
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3">Kasir</th>
                     <th class="px-4 py-3">Waktu</th>
+                    <th class="px-4 py-3">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -46,6 +72,20 @@
                         <td class="px-4 py-3">{{ ucfirst($pesanan->status) }}</td>
                         <td class="px-4 py-3">{{ $pesanan->kasir->name ?? '-' }}</td>
                         <td class="px-4 py-3">{{ $pesanan->created_at->timezone('Asia/Jakarta')->format('H:i') }} WIB</td>
+                        <td class="px-4 py-3">
+                            @if ($pesanan->status === 'diproses')
+                                <form method="POST" action="{{ route('kasir.selesai', $pesanan) }}"
+                                    onsubmit="return confirm('Tandai pesanan {{ $pesanan->kode_unik }} selesai?')">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="bg-chestnut text-white rounded-lg px-3 py-1.5 text-xs">
+                                        Tandai selesai
+                                    </button>
+                                </form>
+                            @else
+                                -
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
