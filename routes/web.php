@@ -40,9 +40,6 @@ Route::name('customer.')->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
-    Route::post('/pesanan/cari', [PesananController::class, 'search'])
-        ->middleware('throttle:5,1')
-        ->name('pesanan.search');
 });
 
 // ----------------------------------------------------

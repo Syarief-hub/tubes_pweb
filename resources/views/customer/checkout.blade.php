@@ -645,10 +645,10 @@
                 </div>
 
                 {{-- KEMBALI KE MENU --}}
-                <a href="{{ route('customer.menu', ['no_meja' => $confirmation['no_meja']]) }}"
+                <a href="{{ route('customer.pesanan') }}"
                     class="mt-4 flex w-full items-center justify-center rounded-full bg-[#a93800] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#913100] active:scale-[0.98]">
 
-                    Kembali ke Menu
+                    Lihat Pesanan
                     <span class="ml-2">→</span>
 
                 </a>

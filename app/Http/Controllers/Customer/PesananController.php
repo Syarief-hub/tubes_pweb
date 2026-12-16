@@ -43,7 +43,7 @@ class PesananController extends Controller
 
         // Mengambil pesanan beserta detail menu
         $pesananHistory = Pesanan::with([
-            'detailPesanans.menu',
+            'details.menu',
         ])
             ->whereIn('id', $orderIds)
             ->latest('created_at')
@@ -56,39 +56,39 @@ class PesananController extends Controller
     }
 
     // Mencari pesanan berdasarkan kode unik
-    public function search(Request $request)
-    {
-        // 1. Validasi kode unik
-        $validated = $request->validate([
-            'kode_unik' => [
-                'required',
-                'string',
-                'regex:/^RQR-[A-Za-z0-9]{8}$/',
-            ],
-        ], [
-            'kode_unik.required' => 'Masukkan kode unik pesanan.',
-            'kode_unik.regex' => 'Format kode tidak sesuai. Contoh: RQR-8K4M2X9P.',
-        ]);
+    // public function search(Request $request)
+    // {
+    //     // 1. Validasi kode unik
+    //     $validated = $request->validate([
+    //         'kode_unik' => [
+    //             'required',
+    //             'string',
+    //             'regex:/^RQR-[A-Za-z0-9]{8}$/',
+    //         ],
+    //     ], [
+    //         'kode_unik.required' => 'Masukkan kode unik pesanan.',
+    //         'kode_unik.regex' => 'Format kode tidak sesuai. Contoh: RQR-8K4M2X9P.',
+    //     ]);
 
-        // 2. Membersihkan dan menyeragamkan kode
-        $kodeUnik = Str::upper(trim($validated['kode_unik']));
+    //     // 2. Membersihkan dan menyeragamkan kode
+    //     $kodeUnik = Str::upper(trim($validated['kode_unik']));
 
-        // 3. Mencari pesanan beserta detail dan menu
-        $pesanan = Pesanan::with([
-            'detailPesanans.menu'
-        ])
-            ->where('kode_unik', $kodeUnik)
-            ->first();
+    //     // 3. Mencari pesanan beserta detail dan menu
+    //     $pesanan = Pesanan::with([
+    //         'details.menu'
+    //     ])
+    //         ->where('kode_unik', $kodeUnik)
+    //         ->first();
 
-        // 4. Memeriksa apakah pesanan ditemukan
-        if (!$pesanan) {
-            return redirect()
-                ->route('customer.pesanan')
-                ->withInput()
-                ->with('error', 'Pesanan tidak ditemukan. Periksa kembali kode unik Anda.');
-        }
+    //     // 4. Memeriksa apakah pesanan ditemukan
+    //     if (!$pesanan) {
+    //         return redirect()
+    //             ->route('customer.pesanan')
+    //             ->withInput()
+    //             ->with('error', 'Pesanan tidak ditemukan. Periksa kembali kode unik Anda.');
+    //     }
 
-        // 5. Mengirim data pesanan ke View
-        return view('customer.pesanan', compact('pesanan'));
-    }
+    //     // 5. Mengirim data pesanan ke View
+    //     return view('customer.pesanan', compact('pesanan'));
+    // }
 }
