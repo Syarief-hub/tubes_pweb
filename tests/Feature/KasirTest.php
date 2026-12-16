@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
-use App\Models\Menu;
 use App\Models\Pesanan;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -12,20 +12,30 @@ class KasirTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function buatPesanan(): Pesanan
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Semua route kasir dijaga middleware auth + role:kasir
+        $this->actingAs(User::factory()->create(['role' => 'kasir']));
+    }
+
+    // Item 18000 + pajak 10% 1800 (+ kode transfer 456 untuk non-tunai)
+    private function buatPesanan(string $metode = 'non-tunai'): Pesanan
     {
         $kategori = Category::create(['nama_kategori' => 'Minuman']);
         $menu = $kategori->menus()->create(['nama_menu' => 'Kopi Susu', 'harga' => 18000]);
+        $tunai = $metode === 'tunai';
 
         $pesanan = Pesanan::create([
             'nama_pelanggan' => 'Budi',
             'no_meja' => '3',
             'kode_unik' => 'T-001',
-            'metode_bayar' => 'non-tunai',
-            'bukti_transfer' => 'bukti_transfer/contoh.jpg',
-            'total_tagihan' => 18456, // 18000 + 456 kode transfer
-            'total_dibayar' => 18456,
-            'status' => 'menunggu_validasi',
+            'metode_bayar' => $metode,
+            'bukti_transfer' => $tunai ? null : 'bukti_transfer/contoh.jpg',
+            'total_tagihan' => $tunai ? 19800 : 20256,
+            'total_dibayar' => null,
+            'status' => $tunai ? 'menunggu_pembayaran' : 'menunggu_validasi',
         ]);
 
         $pesanan->details()->create([
@@ -38,9 +48,16 @@ class KasirTest extends TestCase
         return $pesanan;
     }
 
+    public function test_selain_kasir_ditolak_403(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+        $this->get('/kasir')->assertForbidden();
+    }
+
     public function test_index_menampilkan_pesanan_menunggu_validasi(): void
     {
-        $pesanan = $this->buatPesanan();
+        $this->buatPesanan();
 
         $this->get('/kasir')
             ->assertOk()
@@ -50,8 +67,7 @@ class KasirTest extends TestCase
 
     public function test_index_tidak_menampilkan_pesanan_diproses(): void
     {
-        $pesanan = $this->buatPesanan();
-        $pesanan->update(['status' => 'diproses']);
+        $this->buatPesanan()->update(['status' => 'diproses']);
 
         $this->get('/kasir')
             ->assertOk()
@@ -63,19 +79,19 @@ class KasirTest extends TestCase
         $pesanan = $this->buatPesanan();
 
         $this->patch("/kasir/{$pesanan->id}/konfirmasi")
-            ->assertRedirect();
+            ->assertRedirect('/kasir');
 
         $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'status' => 'diproses']);
     }
 
-    public function test_tolak_ubah_status_ke_menunggu_pembayaran(): void
+    public function test_tolak_ubah_status_ke_batal(): void
     {
         $pesanan = $this->buatPesanan();
 
         $this->patch("/kasir/{$pesanan->id}/tolak")
-            ->assertRedirect();
+            ->assertRedirect('/kasir');
 
-        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'status' => 'menunggu_pembayaran']);
+        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'status' => 'batal']);
     }
 
     public function test_konfirmasi_gagal_jika_status_bukan_menunggu_validasi(): void
@@ -84,23 +100,22 @@ class KasirTest extends TestCase
         $pesanan->update(['status' => 'diproses']);
 
         $this->patch("/kasir/{$pesanan->id}/konfirmasi")
-            ->assertRedirect()
+            ->assertRedirect('/kasir')
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'status' => 'diproses']);
     }
 
-    public function test_hapus_item_kurangi_total(): void
+    public function test_kurang_item_terakhir_menghapus_baris(): void
     {
         $pesanan = $this->buatPesanan();
         $detail = $pesanan->details->first();
-        $kodeTransfer = $pesanan->total_tagihan % 1000; // 456
 
-        $this->delete("/kasir/{$pesanan->id}/item/{$detail->id}")
+        $this->patch("/kasir/{$pesanan->id}/item/{$detail->id}")
             ->assertRedirect();
 
-        // Total = 0 + kode transfer
-        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'total_tagihan' => $kodeTransfer]);
+        // Item habis: 0 + pajak 0 + kode transfer 456
+        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'total_tagihan' => 456]);
         $this->assertDatabaseMissing('detail_pesanans', ['id' => $detail->id]);
     }
 
@@ -109,31 +124,41 @@ class KasirTest extends TestCase
         $pesanan = $this->buatPesanan();
         $menu2 = Category::first()->menus()->create(['nama_menu' => 'Americano', 'harga' => 15000]);
 
-        $this->post("/kasir/{$pesanan->id}/item", ['menu_id' => $menu2->id, 'qty' => 2])
+        $this->post("/kasir/{$pesanan->id}/item", ['menu_id' => $menu2->id])
             ->assertRedirect();
 
-        $kodeTransfer = 456;
-        // 18000 (existing) + 30000 (15000*2) + 456
-        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'total_tagihan' => 48456]);
+        // (18000 + 15000) + pajak 3300 + kode transfer 456
+        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'total_tagihan' => 36756]);
         $this->assertDatabaseHas('detail_pesanans', [
             'pesanan_id' => $pesanan->id,
             'menu_id' => $menu2->id,
-            'qty' => 2,
-            'subtotal' => 30000,
+            'qty' => 1,
+            'subtotal' => 15000,
         ]);
     }
 
-    public function test_hitung_endpoint_json(): void
+    public function test_bayar_tunai_lunas_dan_hitung_kembalian(): void
     {
-        $pesanan = $this->buatPesanan();
+        $pesanan = $this->buatPesanan('tunai');
 
-        $this->getJson("/kasir/{$pesanan->id}/hitung")
-            ->assertOk()
-            ->assertJsonStructure(['total_item', 'kode_transfer', 'total_tagihan', 'dibayar', 'selisih'])
-            ->assertJson([
-                'kode_transfer' => 456,
-                'dibayar' => 18456,
-                'selisih' => 0,
-            ]);
+        $this->patch("/kasir/{$pesanan->id}/bayar-tunai", ['uang_diterima' => 20000])
+            ->assertRedirect('/kasir')
+            ->assertSessionHas('pesan', 'Pesanan T-001 lunas. Kembalian: Rp 200');
+
+        $this->assertDatabaseHas('pesanans', [
+            'id' => $pesanan->id,
+            'status' => 'diproses',
+            'total_dibayar' => 19800,
+        ]);
+    }
+
+    public function test_bayar_tunai_ditolak_jika_uang_kurang(): void
+    {
+        $pesanan = $this->buatPesanan('tunai');
+
+        $this->patch("/kasir/{$pesanan->id}/bayar-tunai", ['uang_diterima' => 10000])
+            ->assertSessionHasErrors('uang_diterima');
+
+        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'status' => 'menunggu_pembayaran']);
     }
 }

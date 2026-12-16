@@ -73,19 +73,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('/menus/{menu}/toggle-stock', [AdminMenuController::class, 'toggleStock'])->name('menus.toggleStock');
 });
 
-// ----------------------------------------------------
-// Grup Route Kasir
-// ----------------------------------------------------
-Route::middleware(['auth', 'role:kasir'])->prefix('kasir')->name('kasir.')->controller(KasirController::class)->group(function () {
-    Route::get('/', 'index')->name('index');
-    Route::patch('/{pesanan}/konfirmasi', 'konfirmasi')->name('konfirmasi');
-    Route::patch('/{pesanan}/tolak', 'tolak')->name('tolak');
-    Route::patch('/{pesanan}/bayar-tunai', 'bayarTunai')->name('bayar-tunai');
-    Route::get('/{pesanan}/edit', 'edit')->name('edit');
-    Route::delete('/{pesanan}/item/{detail}', 'hapusItem')->name('hapus-item');
-    Route::post('/{pesanan}/item', 'tambahItem')->name('tambah-item');
-    Route::get('/{pesanan}/hitung', 'hitung')->name('hitung');
-});
 Route::middleware('auth')->post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->name('logout');
 
@@ -119,14 +106,13 @@ Route::middleware(['auth', 'role:admin'])
 Route::middleware(['auth', 'role:kasir'])
     ->prefix('kasir')
     ->name('kasir.')
-    ->controller(KasirController::class)
     ->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::patch('/{pesanan}/konfirmasi', 'konfirmasi')->name('konfirmasi');
-        Route::patch('/{pesanan}/tolak', 'tolak')->name('tolak');
-        Route::patch('/{pesanan}/bayar-tunai', 'bayarTunai')->name('bayar-tunai');
-        Route::get('/{pesanan}/edit', 'edit')->name('edit');
-        Route::delete('/{pesanan}/item/{detail}', 'hapusItem')->name('hapus-item');
-        Route::post('/{pesanan}/item', 'tambahItem')->name('tambah-item');
-        Route::get('/{pesanan}/hitung', 'hitung')->name('hitung');
+        Route::get('/', [KasirController::class, 'index'])->name('index');
+        Route::get('/riwayat', [KasirController::class, 'riwayat'])->name('riwayat');
+        Route::patch('/{pesanan}/konfirmasi', [KasirController::class, 'konfirmasi'])->name('konfirmasi');
+        Route::patch('/{pesanan}/tolak', [KasirController::class, 'tolak'])->name('tolak');
+        Route::patch('/{pesanan}/bayar-tunai', [KasirController::class, 'bayarTunai'])->name('bayar-tunai');
+        Route::get('/{pesanan}/edit', [KasirController::class, 'edit'])->name('edit');
+        Route::patch('/{pesanan}/item/{detail}', [KasirController::class, 'kurangItem'])->name('kurang-item');
+        Route::post('/{pesanan}/item', [KasirController::class, 'tambahItem'])->name('tambah-item');
     });

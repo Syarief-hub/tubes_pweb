@@ -11,8 +11,6 @@
 
     <h2 class="text-2xl font-bold mb-6">Antrean Validasi Transfer</h2>
 
-    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
-        <table class="w-full text-left text-sm">
     <div class="overflow-x-auto rounded-xl bg-white shadow-sm mb-10">
         <table class="min-w-[760px] w-full text-left text-sm">
             <thead class="bg-caramel/20 font-semibold">
@@ -54,7 +52,7 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
+    </div>      
 
     {{-- Modal validasi bukti transfer: satu modal per pesanan, di luar tabel --}}
     @foreach ($pesanans as $pesanan)
@@ -125,10 +123,17 @@
                             </div>
                         @endforeach
 
-                        {{-- Kode transfer = total tagihan dikurangi jumlah harga item --}}
+                        {{-- Pajak 10% dari total item, sama dengan rumus checkout --}}
+                        @php($pajak = (int) round($pesanan->details->sum('subtotal') * 0.10))
+                        <div class="flex justify-between py-3 text-espresso/60">
+                            <span>Pajak 10%</span>
+                            <span>Rp {{ number_format($pajak, 0, ',', '.') }}</span>
+                        </div>
+
+                        {{-- Kode transfer = total tagihan - total item - pajak --}}
                         <div class="flex justify-between py-3 text-espresso/60">
                             <span>Kode transfer</span>
-                            <span>+{{ $pesanan->total_tagihan - $pesanan->details->sum('subtotal') }}</span>
+                            <span>+{{ max(0, $pesanan->total_tagihan - $pesanan->details->sum('subtotal') - $pajak) }}</span>
                         </div>
                     </div>
 
@@ -137,31 +142,23 @@
                             <span class="text-espresso/75">Total Tagihan Seharusnya</span>
                             <span class="text-lg font-bold">Rp {{ number_format($pesanan->total_tagihan, 0, ',', '.') }}</span>
                         </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-espresso/75">Nominal Ditransfer</span>
-                            <span class="text-lg font-bold">Rp {{ number_format($pesanan->total_dibayar, 0, ',', '.') }}</span>
-                        </div>
-
-                        {{-- Cocok kalau nominal transfer sama dengan total tagihan --}}
-                        <div class="border-t border-caramel/30 pt-3 font-semibold">
-                            @if ($pesanan->total_dibayar == $pesanan->total_tagihan)
-                                <span class="text-green-700">✓ Nominal Cocok / Sesuai</span>
-                            @else
-                                <span class="text-red-700">✕ Nominal Tidak Sesuai</span>
-                            @endif
-                        </div>
+                        {{-- Sistem tidak bisa membaca angka di gambar, jadi kasir yang mencocokkan --}}
+                        <p class="border-t border-caramel/30 pt-3 text-espresso/75">
+                            Cocokkan nominal di bukti transfer dengan total tagihan di atas.
+                        </p>
                     </div>
                 </div>
             </div>
 
             {{-- Footer: tombol tolak & konfirmasi --}}
             <div class="bg-almond border-t border-caramel/30 flex justify-end gap-3 px-7 py-5">
-                <form action="/kasir/{{ $pesanan->id }}/tolak" method="POST">
+                <form action="{{ route('kasir.tolak', $pesanan) }}" method="POST"
+                      onsubmit="return confirm('Tolak bukti transfer? Pesanan {{ $pesanan->kode_unik }} akan dibatalkan.')">
                     @csrf
                     @method('PATCH')
                     <button class="bg-red-700 text-white font-semibold rounded-full px-8 py-3">✕ Tolak</button>
                 </form>
-                <form action="/kasir/{{ $pesanan->id }}/konfirmasi" method="POST">
+                <form action="{{ route('kasir.konfirmasi', $pesanan) }}" method="POST">
                     @csrf
                     @method('PATCH')
                     <button class="bg-green-700 text-white font-semibold rounded-full px-8 py-3">✓ Konfirmasi</button>
@@ -199,7 +196,7 @@
                                     class="bg-chestnut text-white rounded-lg px-3 py-1.5">
                                 Validasi
                             </button>
-                            <a href="/kasir/{{ $pesanan->id }}/edit"
+                            <a href="{{ route('kasir.edit', $pesanan) }}"
                                class="inline-block border border-caramel text-caramel rounded-lg px-3 py-1.5 hover:bg-caramel hover:text-white">
                                 Edit
                             </a>
@@ -234,7 +231,7 @@
             </div>
 
             {{-- Form membungkus isi + footer, karena input ada di kiri dan tombol submit di footer --}}
-            <form action="/kasir/{{ $pesanan->id }}/bayar-tunai" method="POST">
+            <form action="{{ route('kasir.bayar-tunai', $pesanan) }}" method="POST">
                 @csrf
                 @method('PATCH')
 
@@ -251,11 +248,14 @@
                                 <label for="uang-{{ $pesanan->id }}" class="block text-sm font-semibold mb-2">Uang diterima</label>
                                 <div class="flex items-center gap-3 border border-caramel/40 rounded-lg px-4 py-3 text-xl">
                                     <span class="text-espresso/50">Rp</span>
-                                    <input type="number" name="uang_diterima" id="uang-{{ $pesanan->id }}"
-                                           min="{{ $pesanan->total_tagihan }}" required placeholder="0"
+                                    {{-- Yang dilihat kasir: angka bertitik, misal 35.200 --}}
+                                    <input type="text" inputmode="numeric" id="uang-{{ $pesanan->id }}"
+                                           required placeholder="0" autocomplete="off"
                                            oninput="hitungKembalian(this, {{ $pesanan->total_tagihan }})"
                                            class="w-full font-semibold outline-none">
                                 </div>
+                                {{-- Yang dikirim ke server: angka asli tanpa titik, misal 35200 --}}
+                                <input type="hidden" name="uang_diterima" class="uang-asli">
                             </div>
 
                             {{-- Teks & warnanya diubah oleh hitungKembalian() --}}
@@ -346,7 +346,11 @@
             const teks = form.querySelector('.kembalian');
             const tombol = form.querySelector('[type=submit]');
 
-            const uang = parseInt(input.value) || 0;
+            // Ambil angkanya saja, lalu tampilkan ulang dengan titik ribuan
+            const angka = input.value.replace(/\D/g, '');
+            const uang = parseInt(angka) || 0;
+            input.value = angka ? uang.toLocaleString('id-ID') : '';
+            form.querySelector('.uang-asli').value = angka ? uang : '';
             const selisih = uang - total;
 
             if (selisih < 0) {
