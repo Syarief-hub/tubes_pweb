@@ -91,7 +91,7 @@ class KasirController extends Controller
         // Hitung ringkasan
         $totalItem = $pesanan->details->sum('subtotal');
         $pajak = $this->pajak($totalItem);
-        $kodeTransfer = $this->kodeTransfer($pesanan);
+        // $kodeTransfer = $this->kodeTransfer($pesanan);
         $totalBaru = $pesanan->total_tagihan;
         $dibayar = $pesanan->total_dibayar; // null = belum bayar (tunai)
 
@@ -107,7 +107,6 @@ class KasirController extends Controller
             'jumlah' => $jumlah,
             'totalItem' => $totalItem,
             'pajak' => $pajak,
-            'kodeTransfer' => $kodeTransfer,
             'totalBaru' => $totalBaru,
             'dibayar' => $dibayar,
             'selisih' => $selisih,
@@ -128,7 +127,7 @@ class KasirController extends Controller
         }
 
         // Ambil kode transfer SEBELUM item diubah
-        $kodeTransfer = $this->kodeTransfer($pesanan);
+        // $kodeTransfer = $this->kodeTransfer($pesanan);
 
         if ($detail->qty > 1) {
             // Masih lebih dari 1: kurangi satu
@@ -138,7 +137,7 @@ class KasirController extends Controller
             $detail->delete();
         }
 
-        $this->hitungUlang($pesanan, $kodeTransfer);
+        // $this->hitungUlang($pesanan);
 
         return back();
     }
@@ -161,8 +160,8 @@ class KasirController extends Controller
             return back()->with('pesan', 'Menu sedang tidak tersedia.');
         }
 
-        // Ambil kode transfer SEBELUM item diubah
-        $kodeTransfer = $this->kodeTransfer($pesanan);
+        // // Ambil kode transfer SEBELUM item diubah
+        // $kodeTransfer = $this->kodeTransfer($pesanan);
 
         // Sudah ada di pesanan? Cari barisnya
         $detail = $pesanan->details()->where('menu_id', $menu->id)->first();
@@ -180,7 +179,7 @@ class KasirController extends Controller
             ]);
         }
 
-        $this->hitungUlang($pesanan, $kodeTransfer);
+        // $this->hitungUlang($pesanan);
 
         return back();
     }
@@ -255,20 +254,20 @@ class KasirController extends Controller
     }
 
     // Mendapatkan kode/angka transfer unik (misal 3 digit terakhir dari total tagihan asal) jika diperlukan
-    private function kodeTransfer(Pesanan $pesanan)
-    {
-        // Tunai tidak punya kode transfer
-        if ($pesanan->metode_bayar != 'non-tunai') {
-            return 0;
-        }
+    // private function kodeTransfer(Pesanan $pesanan)
+    // {
+    //     // Tunai tidak punya kode transfer
+    //     if ($pesanan->metode_bayar != 'non-tunai') {
+    //         return 0;
+    //     }
 
-        // Rumus checkout: total tagihan = total item + pajak + kode transfer
-        // Jadi: kode transfer = total tagihan - total item - pajak
-        $totalItem = $pesanan->details->sum('subtotal');
+    //     // Rumus checkout: total tagihan = total item + pajak + kode transfer
+    //     // Jadi: kode transfer = total tagihan - total item - pajak
+    //     $totalItem = $pesanan->details->sum('subtotal');
 
-        // max(0, ..): pesanan lama (sebelum ada pajak) bisa menghasilkan angka minus
-        return max(0, $pesanan->total_tagihan - $totalItem - $this->pajak($totalItem));
-    }
+    //     // max(0, ..): pesanan lama (sebelum ada pajak) bisa menghasilkan angka minus
+    //     return max(0, $pesanan->total_tagihan - $totalItem - $this->pajak($totalItem));
+    // }
 
     // Pajak 10%, rumus yang sama dengan CheckoutController
     private function pajak($totalItem)
@@ -286,7 +285,7 @@ class KasirController extends Controller
     }
 
     // Fungsi hitung ulang total_tagihan pada pesanan utama setelah terjadi perubahan item
-    private function hitungUlang(Pesanan $pesanan, $kodeTransfer)
+    private function hitungUlang(Pesanan $pesanan)
     {
         // Segarkan data details terbaru dari database
         $pesanan->load('details');
@@ -295,7 +294,7 @@ class KasirController extends Controller
         
         // Total baru = total item + pajak + kode transfer lama (kode tidak berubah)
         $pesanan->update([
-            'total_tagihan' => $totalItem + $this->pajak($totalItem) + $kodeTransfer,
+            'total_tagihan' => $totalItem + $this->pajak($totalItem)
         ]);
     }
 }
