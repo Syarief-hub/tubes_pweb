@@ -4,24 +4,57 @@ namespace App\Http\Controllers;
 
 use App\Models\Pesanan;
 use App\Models\User;
+use Illuminate\Http\Request;
 
 class OwnerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:255'],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ]);
+
         $orders = Pesanan::query()
-            ->whereIn('status', ['selesai']);
+            ->where('status', 'selesai');
 
         $total = (clone $orders)->sum('total_tagihan');
-        $selesai = (clone $orders)->where('status', 'selesai')->count();
+        $selesai = (clone $orders)->count();
+        $totalTransaksi = (clone $orders)->count();
 
-        $transactions = (clone $orders)
+        $transactionQuery = (clone $orders)->with('kasir');
+
+        if ($search = $filters['q'] ?? null) {
+            $transactionQuery->where(function ($query) use ($search) {
+                $query->where('kode_unik', 'like', "%{$search}%")
+                    ->orWhere('nama_pelanggan', 'like', "%{$search}%")
+                    ->orWhereHas('kasir', function ($kasirQuery) use ($search) {
+                        $kasirQuery->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if ($dari = $filters['dari'] ?? null) {
+            $transactionQuery->whereDate('created_at', '>=', $dari);
+        }
+
+        if ($sampai = $filters['sampai'] ?? null) {
+            $transactionQuery->whereDate('created_at', '<=', $sampai);
+        }
+
+        $transactions = $transactionQuery
             ->latest('created_at')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         $kasirs = User::query()
             ->where('role', 'kasir')
-            ->withCount('pesanans')
+            ->withCount([
+                'pesanans' => function ($query) {
+                    $query->where('status', 'selesai');
+                },
+            ])
             ->orderByDesc('pesanans_count')
             ->orderBy('name')
             ->get();
@@ -29,6 +62,7 @@ class OwnerController extends Controller
         return view('owner.dashboard', compact(
             'total',
             'selesai',
+            'totalTransaksi',
             'transactions',
             'kasirs',
         ));

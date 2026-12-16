@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,6 +11,7 @@
     @vite('resources/css/app.css')
     <title>Dashboard Owner</title>
 </head>
+
 <body class="min-h-screen bg-[#f2ede7] text-[#552919] antialiased">
     <div class="min-h-screen md:flex">
         <x-app-sidebar />
@@ -22,7 +24,8 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <span class="hidden rounded-full bg-[#f2ede7] px-3 py-1.5 text-xs font-semibold text-[#64120c] sm:inline-flex">
+                    <span
+                        class="hidden rounded-full bg-[#f2ede7] px-3 py-1.5 text-xs font-semibold text-[#64120c] sm:inline-flex">
                         OWNER
                     </span>
                 </div>
@@ -32,7 +35,7 @@
                 <div class="grid grid-cols-1 gap-6">
                     <div class="min-w-0 space-y-6">
                         <section id="ringkasan"
-                                 class="overflow-hidden rounded-2xl bg-gradient-to-r from-[#64120c] to-[#ab7843] px-6 py-7 text-white shadow-lg sm:px-8">
+                            class="overflow-hidden rounded-2xl bg-gradient-to-r from-[#64120c] to-[#ab7843] px-6 py-7 text-white shadow-lg sm:px-8">
                             <p class="text-sm font-medium text-white/75">{{ now()->format('d/m/Y') }}</p>
                             <h1 class="mt-2 text-2xl font-bold sm:text-3xl">
                                 Selamat datang, {{ auth()->user()->name }}!
@@ -46,20 +49,22 @@
                             <article class="rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm">
                                 <div class="flex items-center justify-between">
                                     <p class="text-sm font-medium text-[#552919]/70">Total pendapatan</p>
-                                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
+                                    <span
+                                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
                                         <span class="material-symbols-outlined" aria-hidden="true">payments</span>
                                     </span>
                                 </div>
                                 <p class="mt-4 text-2xl font-bold text-[#552919]">
                                     Rp {{ number_format($total, 0, ',', '.') }}
                                 </p>
-                                <p class="mt-1 text-xs text-[#552919]/60">Pesanan diproses dan selesai</p>
+                                <p class="mt-1 text-xs text-[#552919]/60">Pesanan selesai</p>
                             </article>
 
                             <article class="rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm">
                                 <div class="flex items-center justify-between">
                                     <p class="text-sm font-medium text-[#552919]/70">Pesanan selesai</p>
-                                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
+                                    <span
+                                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
                                         <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
                                     </span>
                                 </div>
@@ -69,17 +74,19 @@
                                 <p class="mt-1 text-xs text-[#552919]/60">Pesanan berstatus selesai</p>
                             </article>
 
-                            <article class="rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm sm:col-span-2 2xl:col-span-1">
+                            <article
+                                class="rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm sm:col-span-2 2xl:col-span-1">
                                 <div class="flex items-center justify-between">
                                     <p class="text-sm font-medium text-[#552919]/70">Total transaksi</p>
-                                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
+                                    <span
+                                        class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
                                         <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
                                     </span>
                                 </div>
                                 <p class="mt-4 text-2xl font-bold text-[#552919]">
-                                    {{ number_format($transactions->total(), 0, ',', '.') }}
+                                    {{ number_format($totalTransaksi, 0, ',', '.') }}
                                 </p>
-                                <p class="mt-1 text-xs text-[#552919]/60">Diproses dan selesai</p>
+                                <p class="mt-1 text-xs text-[#552919]/60">Pesanan Selesai</p>
                             </article>
                         </section>
 
@@ -127,27 +134,78 @@
                         </section>
 
                         <section id="transaksi"
-                                 class="overflow-hidden rounded-2xl border border-[#ab7843]/20 bg-white shadow-sm">
-                            <div class="flex items-center justify-between border-b border-[#ab7843]/20 px-5 py-5 sm:px-6">
-                                <div>
-                                    <h2 class="font-semibold text-[#552919]">Riwayat transaksi</h2>
-                                    <p class="mt-1 text-sm text-[#552919]/60">
-                                        Pesanan diproses dan selesai
-                                    </p>
+                            class="overflow-hidden rounded-2xl border border-[#ab7843]/20 bg-white shadow-sm">
+
+                            <div class="border-b border-[#ab7843]/20 px-5 py-5 sm:px-6">
+                                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <div>
+                                        <h2 class="font-semibold text-[#552919]">Riwayat transaksi</h2>
+                                        <p class="mt-1 text-sm text-[#552919]/60">Pesanan Selesai</p>
+                                    </div>
+
+                                    <span
+                                        class="w-fit rounded-lg bg-[#f2ede7] px-3 py-1.5 text-xs font-semibold text-[#64120c]">
+                                        {{ number_format($transactions->total(), 0, ',', '.') }} pesanan
+                                    </span>
                                 </div>
-                                <span class="rounded-lg bg-[#f2ede7] px-3 py-1.5 text-xs font-semibold text-[#64120c]">
-                                    {{ number_format($transactions->total(), 0, ',', '.') }} pesanan
-                                </span>
+
+                                <form method="GET" action="{{ route('owner.dashboard') }}"
+                                    class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5 lg:items-end">
+                                    <div class="lg:col-span-2">
+                                        <label for="q" class="mb-1 block text-xs font-medium text-[#552919]/70">
+                                            Cari kode pesanan, pelanggan, atau kasir
+                                        </label>
+                                        <input id="q" name="q" type="search" value="{{ request('q') }}"
+                                            placeholder="Masukkan kata kunci"
+                                            class="w-full rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm">
+                                    </div>
+
+                                    <div>
+                                        <label for="dari" class="mb-1 block text-xs font-medium text-[#552919]/70">
+                                            Dari tanggal
+                                        </label>
+                                        <input id="dari" name="dari" type="date" value="{{ request('dari') }}"
+                                            class="w-full rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm">
+                                    </div>
+
+                                    <div>
+                                        <label for="sampai" class="mb-1 block text-xs font-medium text-[#552919]/70">
+                                            Sampai tanggal
+                                        </label>
+                                        <input id="sampai" name="sampai" type="date" value="{{ request('sampai') }}"
+                                            class="w-full rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm">
+                                    </div>
+
+                                    <div class="flex gap-2 md:col-span-2 lg:col-span-1">
+                                        <button type="submit"
+                                            class="rounded-lg bg-[#64120c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#552919]">
+                                            Cari
+                                        </button>
+                                        <a href="{{ route('owner.dashboard') }}"
+                                            class="rounded-lg border border-[#ab7843]/30 px-4 py-2 text-sm font-semibold text-[#552919] hover:bg-[#f2ede7]">
+                                            Reset
+                                        </a>
+                                    </div>
+
+                                    @if ($errors->any())
+                                        <div class="text-sm text-red-600 md:col-span-2 lg:col-span-5">
+                                            @foreach ($errors->all() as $error)
+                                                <p>{{ $error }}</p>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </form>
                             </div>
 
                             <div class="overflow-x-auto">
-                                <table class="w-full min-w-[760px] text-left text-sm">
+                                <table class="w-full min-w-[900px] text-left text-sm">
                                     <thead class="bg-[#f2ede7] text-xs uppercase tracking-wide text-[#552919]/70">
                                         <tr>
                                             <th class="px-5 py-3 font-semibold">Pesanan</th>
                                             <th class="px-5 py-3 font-semibold">Pelanggan</th>
                                             <th class="px-5 py-3 font-semibold">Meja</th>
                                             <th class="px-5 py-3 font-semibold">Status</th>
+                                            <th class="px-5 py-3 font-semibold">Kasir</th>
                                             <th class="px-5 py-3 text-right font-semibold">Total</th>
                                         </tr>
                                     </thead>
@@ -169,15 +227,13 @@
                                                     {{ $transaction->no_meja }}
                                                 </td>
                                                 <td class="px-5 py-4">
-                                                    @if ($transaction->status === 'selesai')
-                                                        <span class="rounded-full bg-[#64120c]/10 px-2.5 py-1 text-xs font-semibold text-[#64120c]">
-                                                            Selesai
-                                                        </span>
-                                                    @else
-                                                        <span class="rounded-full bg-[#ab7843]/20 px-2.5 py-1 text-xs font-semibold text-[#552919]">
-                                                            Diproses
-                                                        </span>
-                                                    @endif
+                                                    <span
+                                                        class="rounded-full bg-[#64120c]/10 px-2.5 py-1 text-xs font-semibold text-[#64120c]">
+                                                        Selesai
+                                                    </span>
+                                                </td>
+                                                <td class="px-5 py-4 font-medium text-[#552919]">
+                                                    {{ $transaction->kasir?->name ?? 'Tidak diketahui' }}
                                                 </td>
                                                 <td class="px-5 py-4 text-right font-semibold text-[#552919]">
                                                     Rp {{ number_format($transaction->total_tagihan, 0, ',', '.') }}
@@ -185,8 +241,8 @@
                                             </tr>
                                         @empty
                                             <tr>
-                                                <td colspan="5" class="px-5 py-12 text-center text-sm text-[#552919]/60">
-                                                    Belum ada transaksi.
+                                                <td colspan="6" class="px-5 py-12 text-center text-sm text-[#552919]/60">
+                                                    Tidak ada transaksi yang cocok.
                                                 </td>
                                             </tr>
                                         @endforelse
@@ -195,10 +251,11 @@
                             </div>
 
                             @if ($transactions->hasPages())
-                                <div class="flex items-center justify-between border-t border-[#ab7843]/20 px-5 py-4 sm:px-6">
+                                <div
+                                    class="flex items-center justify-between border-t border-[#ab7843]/20 px-5 py-4 sm:px-6">
                                     @if ($transactions->previousPageUrl())
                                         <a href="{{ $transactions->previousPageUrl() }}"
-                                           class="rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm font-medium text-[#552919] hover:bg-[#f2ede7]">
+                                            class="rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm font-medium text-[#552919] hover:bg-[#f2ede7]">
                                             Sebelumnya
                                         </a>
                                     @else
@@ -213,7 +270,7 @@
 
                                     @if ($transactions->nextPageUrl())
                                         <a href="{{ $transactions->nextPageUrl() }}"
-                                           class="rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm font-medium text-[#552919] hover:bg-[#f2ede7]">
+                                            class="rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm font-medium text-[#552919] hover:bg-[#f2ede7]">
                                             Berikutnya
                                         </a>
                                     @else
@@ -230,4 +287,5 @@
         </main>
     </div>
 </body>
+
 </html>
