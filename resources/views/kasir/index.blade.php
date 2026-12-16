@@ -131,10 +131,10 @@
                         </div>
 
                         {{-- Kode transfer = total tagihan - total item - pajak --}}
-                        <div class="flex justify-between py-3 text-espresso/60">
+                        {{-- <div class="flex justify-between py-3 text-espresso/60">
                             <span>Kode transfer</span>
                             <span>+{{ max(0, $pesanan->total_tagihan - $pesanan->details->sum('subtotal') - $pajak) }}</span>
-                        </div>
+                        </div> --}}
                     </div>
 
                     <div class="border border-caramel/30 rounded-xl px-5 py-4 space-y-3 text-sm">

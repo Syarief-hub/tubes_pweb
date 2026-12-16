@@ -76,7 +76,7 @@
                     $subtotalItems = (int) $pesanan->details->sum('subtotal');
                     $totalPorsi = (int) $pesanan->details->sum('qty');
                     $tax = (int) round($subtotalItems * 0.1);
-                    $kodeNominalTransfer = max(0, (int) $pesanan->total_tagihan - $subtotalItems - $tax);
+                    // $kodeNominalTransfer = max(0, (int) $pesanan->total_tagihan - $subtotalItems - $tax);
 
                     $isPaid =
                         $pesanan->total_dibayar !== null &&
@@ -181,13 +181,13 @@
                                 <span>Pajak Restoran (10%)</span>
                                 <span class="font-medium text-[#382a25]">Rp {{ number_format($tax, 0, ',', '.') }}</span>
                             </div>
-                            @if ($pesanan->metode_bayar === 'non-tunai' && $kodeNominalTransfer > 0)
-                                <div class="flex justify-between">
-                                    <span>Kode Nominal Transfer</span>
-                                    <span class="font-medium text-[#382a25]">Rp
-                                        {{ number_format($kodeNominalTransfer, 0, ',', '.') }}</span>
-                                </div>
-                            @endif
+                            {{-- @if ($pesanan->metode_bayar === 'non-tunai' && $kodeNominalTransfer > 0)
+                            <div class="flex justify-between">
+                                <span>Kode Nominal Transfer</span>
+                                <span class="font-medium text-[#382a25]">Rp
+                                    {{ number_format($kodeNominalTransfer, 0, ',', '.') }}</span>
+                            </div>
+                            @endif --}}
                         </div>
 
                         <div class="mt-2 flex items-end justify-between gap-3">

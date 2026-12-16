@@ -106,10 +106,10 @@ class CheckoutController extends Controller
         }
 
         // Mengambil kode nominal dari Session
-        $kodeNominalTransfer = (int) session('kode_nominal_transfer');
+        // $kodeNominalTransfer = (int) session('kode_nominal_transfer');
 
         // Menghitung total transfer
-        $totalTransfer = $grandTotal + $kodeNominalTransfer;
+        $totalTransfer = $grandTotal;
 
         // 9. Mengambil data Session lainnya
         $noMeja = session('no_meja');
@@ -129,7 +129,6 @@ class CheckoutController extends Controller
             'totalPrice',
             'pajak',
             'grandTotal',
-            'kodeNominalTransfer',
             'totalTransfer',
             'noMeja',
             'cartNote'
@@ -172,21 +171,21 @@ class CheckoutController extends Controller
         }
 
         // 3. Memastikan kode nominal tersedia untuk non-tunai
-        $kodeNominalTransfer = 0;
+        // $kodeNominalTransfer = 0;
 
-        if ($validated['metode_bayar'] === 'non-tunai') {
+        // if ($validated['metode_bayar'] === 'non-tunai') {
 
-            $kodeNominalTransfer = (int) session('kode_nominal_transfer', 0);
+        //     $kodeNominalTransfer = (int) session('kode_nominal_transfer', 0);
 
-            if (
-                $kodeNominalTransfer < 100 ||
-                $kodeNominalTransfer > 999
-            ) {
-                return redirect()
-                    ->route('customer.checkout')
-                    ->with('error', 'Kode nominal transfer tidak tersedia. Silakan periksa kembali tagihan.');
-            }
-        }
+        //     if (
+        //         $kodeNominalTransfer < 100 ||
+        //         $kodeNominalTransfer > 999
+        //     ) {
+        //         return redirect()
+        //             ->route('customer.checkout')
+        //             ->with('error', 'Kode nominal transfer tidak tersedia. Silakan periksa kembali tagihan.');
+        //     }
+        // }
 
         // Membersihkan catatan
         $cartNote = is_string($cartNote)
@@ -220,7 +219,6 @@ class CheckoutController extends Controller
                 $noMeja,
                 $cartNote,
                 $validated,
-                $kodeNominalTransfer,
                 $buktiTransferPath
             ) {
 
@@ -305,9 +303,9 @@ class CheckoutController extends Controller
                 // Menambahkan kode nominal khusus non-tunai
                 $totalTagihan = $grandTotal;
 
-                if ($validated['metode_bayar'] === 'non-tunai') {
-                    $totalTagihan += $kodeNominalTransfer;
-                }
+                // if ($validated['metode_bayar'] === 'non-tunai') {
+                //     $totalTagihan += $kodeNominalTransfer;
+                // }
 
                 // Membuat kode unik pesanan
                 $kodeUnik = $this->generateKodeUnik();
