@@ -73,8 +73,8 @@
                         'dot' => 'bg-white',
                     ];
 
-                    $subtotalItems = (int) $pesanan->detailPesanans->sum('subtotal');
-                    $totalPorsi = (int) $pesanan->detailPesanans->sum('qty');
+                    $subtotalItems = (int) $pesanan->details->sum('subtotal');
+                    $totalPorsi = (int) $pesanan->details->sum('qty');
                     $tax = (int) round($subtotalItems * 0.1);
                     $kodeNominalTransfer = max(0, (int) $pesanan->total_tagihan - $subtotalItems - $tax);
 
@@ -113,8 +113,7 @@
                             <span class="text-[#8a756b]">Atas nama</span>
                             <span class="font-semibold">{{ $pesanan->nama_pelanggan }}</span>
                         </p>
-                        <span
-                            class="shrink-0 rounded-full bg-[#fff0e8] px-2 py-0.5 text-[10px] font-semibold text-[#a93800]">
+                        <span class="shrink-0 rounded-full bg-[#fff0e8] px-2 py-0.5 text-[10px] font-semibold text-[#a93800]">
                             {{ $pesanan->metode_bayar === 'tunai' ? 'Tunai di Kasir' : 'Transfer' }}
                         </span>
                     </div>
@@ -124,18 +123,17 @@
                         <div class="mb-1 flex items-center justify-between">
                             <h3 class="text-sm font-bold text-[#29211e]">Menu Pesananmu</h3>
                             <span class="text-[10px] font-medium text-[#8a756b]">
-                                {{ $pesanan->detailPesanans->count() }} macam menu
+                                {{ $pesanan->details->count() }} macam menu
                             </span>
                         </div>
 
                         <ul class="divide-y divide-[#f4ebe6]">
-                            @foreach ($pesanan->detailPesanans as $detail)
+                            @foreach ($pesanan->details as $detail)
                                 <li class="flex items-center gap-2.5 py-2">
                                     <div class="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[#f7eee8]">
                                         @if ($detail->menu?->gambar)
                                             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($detail->menu->gambar) }}"
-                                                alt="{{ $detail->menu->nama_menu }}" loading="lazy"
-                                                class="h-full w-full object-cover">
+                                                alt="{{ $detail->menu->nama_menu }}" loading="lazy" class="h-full w-full object-cover">
                                         @else
                                             <div class="flex h-full w-full items-center justify-center text-lg"
                                                 aria-label="Gambar menu tidak tersedia">🍽️</div>
