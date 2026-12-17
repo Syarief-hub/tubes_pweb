@@ -86,7 +86,7 @@
                                 <p class="mt-4 text-2xl font-bold text-[#552919]">
                                     {{ number_format($totalTransaksi, 0, ',', '.') }}
                                 </p>
-                                <p class="mt-1 text-xs text-[#552919]/60">Pesanan Selesai</p>
+                                <p class="mt-1 text-xs text-[#552919]/60">Pesanan Diproses, Selesai dan Batal</p>
                             </article>
                         </section>
 
@@ -140,7 +140,8 @@
                                 <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                     <div>
                                         <h2 class="font-semibold text-[#552919]">Riwayat transaksi</h2>
-                                        <p class="mt-1 text-sm text-[#552919]/60">Pesanan Selesai</p>
+                                        <p class="mt-1 text-sm text-[#552919]/60">Pesanan Diproses, Selesai dan Batal
+                                        </p>
                                     </div>
 
                                     <span
@@ -157,9 +158,23 @@
                                         </label>
                                         <input id="q" name="q" type="search" value="{{ request('q') }}"
                                             placeholder="Masukkan kata kunci"
-                                            class="w-full rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm">
+                                            class="w-full lg:max-w-[480px] rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm">
                                     </div>
 
+                                    <div>
+                                        <label for="status" class="mb-1 block text-xs font-medium text-[#552919]/70">
+                                            Status
+                                        </label>
+                                        <select id="status" name="status"
+                                            class="w-full rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm">
+                                            <option value="">Semua status</option>
+                                            <option value="diproses" @selected(request('status') === 'diproses')>Diproses
+                                            </option>
+                                            <option value="selesai" @selected(request('status') === 'selesai')>Selesai
+                                            </option>
+                                            <option value="batal" @selected(request('status') === 'batal')>Batal</option>
+                                        </select>
+                                    </div>
                                     <div>
                                         <label for="dari" class="mb-1 block text-xs font-medium text-[#552919]/70">
                                             Dari tanggal
@@ -176,7 +191,7 @@
                                             class="w-full rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm">
                                     </div>
 
-                                    <div class="flex gap-2 md:col-span-2 lg:col-span-1">
+                                    <div class="flex gap-2 md:col-span-2 lg:col-span-2">
                                         <button type="submit"
                                             class="rounded-lg bg-[#64120c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#552919]">
                                             Cari
@@ -229,7 +244,7 @@
                                                 <td class="px-5 py-4">
                                                     <span
                                                         class="rounded-full bg-[#64120c]/10 px-2.5 py-1 text-xs font-semibold text-[#64120c]">
-                                                        Selesai
+                                                        {{ ucfirst($transaction->status) }}
                                                     </span>
                                                 </td>
                                                 <td class="px-5 py-4 font-medium text-[#552919]">

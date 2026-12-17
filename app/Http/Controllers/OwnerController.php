@@ -14,6 +14,7 @@ class OwnerController extends Controller
             'q' => ['nullable', 'string', 'max:255'],
             'dari' => ['nullable', 'date'],
             'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+            'status' => ['nullable', 'in:diproses,selesai,batal'],
         ]);
 
         $orders = Pesanan::query()
@@ -21,10 +22,15 @@ class OwnerController extends Controller
 
         $total = (clone $orders)->sum('total_tagihan');
         $selesai = (clone $orders)->count();
-        $totalTransaksi = (clone $orders)->count();
 
-        $transactionQuery = (clone $orders)->with('kasir');
+        $totalTransaksi = Pesanan::query()
+            ->whereIn('status', ['diproses', 'selesai', 'batal'])
+            ->count();
 
+        $transactionQuery = Pesanan::query()
+            ->whereIn('status', ['diproses', 'selesai', 'batal'])
+            ->with('kasir');
+            
         if ($search = $filters['q'] ?? null) {
             $transactionQuery->where(function ($query) use ($search) {
                 $query->where('kode_unik', 'like', "%{$search}%")
@@ -41,6 +47,10 @@ class OwnerController extends Controller
 
         if ($sampai = $filters['sampai'] ?? null) {
             $transactionQuery->whereDate('created_at', '<=', $sampai);
+        }
+
+        if ($status = $filters['status'] ?? null) {
+            $transactionQuery->where('status', $status);
         }
 
         $transactions = $transactionQuery

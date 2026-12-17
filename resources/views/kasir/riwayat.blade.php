@@ -83,7 +83,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" style="width: 100px"
-                                            class="bg-chestnut text-white rounded-lg px-3 py-1.5 text-xs cursor-pointer">
+                                            class="bg-green-700 text-white hover:bg-green-800 rounded-lg px-3 py-1.5 text-xs cursor-pointer">
                                             Tandai selesai
                                         </button>
                                     </form>
@@ -95,7 +95,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" style="width: 100px"
-                                        class="bg-chestnut text-white rounded-lg px-3 py-1.5 text-xs cursor-pointer">
+                                        class="bg-red-700 text-white hover:bg-red-800 rounded-lg px-3 py-1.5 text-xs cursor-pointer">
                                         Batalkan
                                     </button>
                                 </form>
