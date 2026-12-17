@@ -32,7 +32,7 @@
 
         <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari kode / nama pelanggan"
             class="rounded-lg border border-caramel/40 bg-white px-3 py-2 text-sm">
-        <button type="submit" class="bg-chestnut text-white rounded-lg px-4 py-2 text-sm">Cari</button>
+        <button type="submit" class="bg-chestnut text-white rounded-lg px-4 py-2 text-sm cursor-pointer">Cari</button>
 
         @if ($tanggal || request('cari'))
             <a href="{{ route('kasir.riwayat', ['status' => $status]) }}"
@@ -82,7 +82,8 @@
                                         onsubmit="return confirm('Tandai pesanan {{ $pesanan->kode_unik }} selesai?')">
                                         @csrf
                                         @method('PATCH')
-                                        <button type="submit" class="bg-chestnut text-white rounded-lg px-3 py-1.5 text-xs">
+                                        <button type="submit" style="width: 100px"
+                                            class="bg-chestnut text-white rounded-lg px-3 py-1.5 text-xs cursor-pointer">
                                             Tandai selesai
                                         </button>
                                     </form>
@@ -93,8 +94,9 @@
                                     onsubmit="return confirm('Kembalikan pesanan {{ $pesanan->kode_unik }} ke antrean?')">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="border border-caramel text-caramel rounded-lg px-3 py-1.5 text-xs">
-                                        Undo
+                                    <button type="submit" style="width: 100px"
+                                        class="bg-chestnut text-white rounded-lg px-3 py-1.5 text-xs cursor-pointer">
+                                        Batalkan
                                     </button>
                                 </form>
                             </td>
