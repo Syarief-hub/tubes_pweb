@@ -53,7 +53,10 @@
                     <th class="px-4 py-3">Status</th>
                     <th class="px-4 py-3">Kasir</th>
                     <th class="px-4 py-3">Waktu</th>
-                    <th class="px-4 py-3">Aksi</th>
+                    {{-- Tab Selesai tidak punya aksi, jadi kolomnya disembunyikan --}}
+                    @if ($status !== 'selesai')
+                        <th class="px-4 py-3">Aksi</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
@@ -71,25 +74,35 @@
                         <td class="px-4 py-3">{{ ucfirst($pesanan->metode_bayar) }}</td>
                         <td class="px-4 py-3">{{ ucfirst($pesanan->status) }}</td>
                         <td class="px-4 py-3">{{ $pesanan->kasir->name ?? '-' }}</td>
-                        <td class="px-4 py-3">{{ $pesanan->created_at->timezone('Asia/Jakarta')->format('H:i') }} WIB</td>
-                        <td class="px-4 py-3">
-                            @if ($pesanan->status === 'diproses')
-                                <form method="POST" action="{{ route('kasir.selesai', $pesanan) }}"
-                                    onsubmit="return confirm('Tandai pesanan {{ $pesanan->kode_unik }} selesai?')">
+                        <td class="px-4 py-3">{{ $pesanan->created_at->timezone('Asia/Jakarta')->format('H:i') }} WITA</td>
+                        @if ($status !== 'selesai')
+                            <td class="px-4 py-3 space-y-2">
+                                @if ($pesanan->status === 'diproses')
+                                    <form method="POST" action="{{ route('kasir.selesai', $pesanan) }}"
+                                        onsubmit="return confirm('Tandai pesanan {{ $pesanan->kode_unik }} selesai?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="bg-chestnut text-white rounded-lg px-3 py-1.5 text-xs">
+                                            Tandai selesai
+                                        </button>
+                                    </form>
+                                @endif
+
+                                {{-- Undo: kembalikan ke antrean kalau kasir salah validasi --}}
+                                <form method="POST" action="{{ route('kasir.undo', $pesanan) }}"
+                                    onsubmit="return confirm('Kembalikan pesanan {{ $pesanan->kode_unik }} ke antrean?')">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="bg-chestnut text-white rounded-lg px-3 py-1.5 text-xs">
-                                        Tandai selesai
+                                    <button type="submit" class="border border-caramel text-caramel rounded-lg px-3 py-1.5 text-xs">
+                                        Undo
                                     </button>
                                 </form>
-                            @else
-                                -
-                            @endif
-                        </td>
+                            </td>
+                        @endif
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="px-4 py-8 text-center text-espresso/60">
+                        <td colspan="{{ $status === 'selesai' ? 9 : 10 }}" class="px-4 py-8 text-center text-espresso/60">
                             Tidak ada riwayat pesanan.
                         </td>
                     </tr>

@@ -114,6 +114,6 @@ Route::middleware(['auth', 'role:kasir'])
         Route::post('/{pesanan}/item', [KasirController::class, 'tambahItem'])->name('tambah-item');
         
         // tambahan
-        Route::get('/diproses', [KasirController::class, 'diproses'])->name('diproses');
         Route::patch('/{pesanan}/selesai', [KasirController::class, 'selesai'])->name('selesai');
+        Route::patch('/{pesanan}/undo', [KasirController::class, 'undo'])->name('undo');
     });

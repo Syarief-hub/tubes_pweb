@@ -155,12 +155,12 @@
                         <span>Rp {{ number_format($pajak, 0, ',', '.') }}</span>
                     </div>
 
-                    {{-- @if ($pesanan->metode_bayar === 'non-tunai')
+                    <!-- {{-- @if ($pesanan->metode_bayar === 'non-tunai')
                         <div class="flex justify-between">
                             <span>Kode transfer</span>
                             <span>+{{ $kodeTransfer }}</span>
                         </div>
-                    @endif --}}
+                    @endif --}} -->
 
                     <div class="flex justify-between border-t border-caramel/20 pt-2 font-semibold">
                         <span>Total tagihan baru</span>
