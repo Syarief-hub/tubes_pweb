@@ -56,9 +56,11 @@ class KasirController extends Controller
         });
     }
 
+    // Diproses: yang paling lama menunggu di atas (seperti antrean dapur)
+    // Selesai/Ditolak: yang terakhir diubah di atas
     $pesanans = $status === 'diproses'
         ? $query->oldest()->get()
-        : $query->latest()->get();
+        : $query->latest('updated_at')->get();
 
     return view('kasir.riwayat', compact('pesanans', 'tanggal', 'status'));
 }
@@ -97,6 +99,7 @@ class KasirController extends Controller
         // Hitung ringkasan
         $totalItem = $pesanan->details->sum('subtotal');
         $pajak = $this->pajak($totalItem);
+        
         // $kodeTransfer = $this->kodeTransfer($pesanan);
         $totalBaru = $pesanan->total_tagihan;
         $dibayar = $pesanan->total_dibayar; // null = belum bayar (tunai)
@@ -143,7 +146,7 @@ class KasirController extends Controller
             $detail->delete();
         }
 
-        // $this->hitungUlang($pesanan);
+        $this->hitungUlang($pesanan);
 
         return back();
     }
@@ -185,7 +188,7 @@ class KasirController extends Controller
             ]);
         }
 
-        // $this->hitungUlang($pesanan);
+        $this->hitungUlang($pesanan);
 
         return back();
     }
@@ -225,6 +228,29 @@ class KasirController extends Controller
 
         return redirect('/kasir')->with('pesan',
             'Pesanan ' . $pesanan->kode_unik . ' lunas. Kembalian: Rp ' . number_format($kembalian, 0, ',', '.'));
+    }
+
+    // Batalkan validasi yang tidak sengaja: PATCH /kasir/{pesanan}/undo
+    public function undo(Pesanan $pesanan){
+        // Status sebelum divalidasi: tunai = belum bayar, transfer = menunggu dicek
+        $statusAwal = $pesanan->metode_bayar == 'tunai' ? 'menunggu_pembayaran' : 'menunggu_validasi';
+
+        // Hanya pesanan diproses/batal. Yang sudah selesai tidak bisa di-undo
+        $updated = Pesanan::query()
+            ->whereKey($pesanan->id)
+            ->whereIn('status', ['diproses', 'batal'])
+            ->update([
+                'status' => $statusAwal,
+                'total_dibayar' => null,
+                'kasir_id' => null,
+            ]);
+
+        if ($updated === 0) {
+            return back()->with('error', 'Pesanan ini tidak bisa di-undo.');
+        }
+
+        return redirect()->route('kasir.index')
+            ->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' dikembalikan ke antrean.');
     }
 
     // ==========================================
@@ -298,25 +324,13 @@ class KasirController extends Controller
         
         $totalItem = $pesanan->details->sum('subtotal');
         
-        // Total baru = total item + pajak + kode transfer lama (kode tidak berubah)
+        // Total baru = total item + pajak 10%
         $pesanan->update([
             'total_tagihan' => $totalItem + $this->pajak($totalItem)
         ]);
     }
 
-
-
-    // tambahan
-    public function diproses()
-    {
-        $pesanans = Pesanan::with('details.menu')
-            ->where('status', 'diproses')
-            ->oldest() // yang paling lama menunggu di atas, seperti antrean dapur
-            ->get();
-
-        return view('kasir.diproses', compact('pesanans'));
-    }
-
+    // Tandai pesanan selesai: PATCH /kasir/{pesanan}/selesai
     public function selesai(Pesanan $pesanan)
     {
         $updated = Pesanan::query()
