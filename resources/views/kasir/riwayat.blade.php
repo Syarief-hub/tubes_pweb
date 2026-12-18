@@ -74,7 +74,7 @@
                         <td class="px-4 py-3">{{ ucfirst($pesanan->metode_bayar) }}</td>
                         <td class="px-4 py-3">{{ ucfirst($pesanan->status) }}</td>
                         <td class="px-4 py-3">{{ $pesanan->kasir->name ?? '-' }}</td>
-                        <td class="px-4 py-3">{{ $pesanan->created_at->timezone('Asia/Jakarta')->format('H:i') }} WITA</td>
+                        <td class="px-4 py-3">{{ $pesanan->created_at->timezone('Asia/Makassar')->format('H:i') }} WITA</td>
                         @if ($status !== 'selesai')
                             <td class="px-4 py-3 space-y-2">
                                 @if ($pesanan->status === 'diproses')

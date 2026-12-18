@@ -116,4 +116,5 @@ Route::middleware(['auth', 'role:kasir'])
         // tambahan
         Route::patch('/{pesanan}/selesai', [KasirController::class, 'selesai'])->name('selesai');
         Route::patch('/{pesanan}/undo', [KasirController::class, 'undo'])->name('undo');
+        Route::patch('/{pesanan}/tolak-tunai', [KasirController::class, 'tolakTunai'])->name('tolak-tunai');
     });

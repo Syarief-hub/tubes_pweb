@@ -200,7 +200,39 @@ class KasirTest extends TestCase
     {
         $this->buatPesanan()->update(['status' => 'batal']);
 
-        $this->get('/kasir/riwayat?status=batal')->assertOk()->assertSee('Aksi')->assertSee('Undo');
+        $this->get('/kasir/riwayat?status=batal')->assertOk()->assertSee('Aksi')->assertSee('Batalkan');
         $this->get('/kasir/riwayat?status=selesai')->assertOk()->assertDontSee('Aksi');
+    }
+
+    public function test_tolak_tunai_saat_pelanggan_pergi(): void
+    {
+        $pesanan = $this->buatPesanan('tunai');
+
+        // Tombol Tolak ada di modal validasi tunai (form-nya terpisah dari form bayar)
+        $this->get('/kasir')->assertOk()->assertSee("id=\"tolak-tunai-{$pesanan->id}\"", false);
+
+        $this->patch("/kasir/{$pesanan->id}/tolak-tunai")->assertRedirect('/kasir');
+
+        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'status' => 'batal']);
+    }
+
+    public function test_tolak_tunai_gagal_jika_sudah_dibayar(): void
+    {
+        $pesanan = $this->buatPesanan('tunai');
+        $pesanan->update(['status' => 'diproses']);
+
+        $this->patch("/kasir/{$pesanan->id}/tolak-tunai")->assertSessionHas('error');
+
+        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'status' => 'diproses']);
+    }
+
+    public function test_tolak_tunai_bisa_dibatalkan_kembali_ke_antrean(): void
+    {
+        $pesanan = $this->buatPesanan('tunai');
+        $this->patch("/kasir/{$pesanan->id}/tolak-tunai");
+
+        $this->patch("/kasir/{$pesanan->id}/undo")->assertRedirect('/kasir');
+
+        $this->assertDatabaseHas('pesanans', ['id' => $pesanan->id, 'status' => 'menunggu_pembayaran']);
     }
 }

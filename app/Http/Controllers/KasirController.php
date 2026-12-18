@@ -194,8 +194,8 @@ class KasirController extends Controller
     }
 
     // Terima uang tunai: PATCH /kasir/{pesanan}/bayar-tunai
-    public function bayarTunai(Request $request, Pesanan $pesanan)
-    {
+    public function bayarTunai(Request $request, Pesanan $pesanan){
+
         // Pengaman: hanya pesanan tunai yang belum bayar
         if ($pesanan->metode_bayar != 'tunai' || $pesanan->status != 'menunggu_pembayaran') {
             return redirect('/kasir')->with('pesan', 'Pesanan ini tidak bisa dibayar tunai.');
@@ -230,8 +230,30 @@ class KasirController extends Controller
             'Pesanan ' . $pesanan->kode_unik . ' lunas. Kembalian: Rp ' . number_format($kembalian, 0, ',', '.'));
     }
 
+    // Pelanggan tunai pergi sebelum membayar: PATCH /kasir/{pesanan}/tolak-tunai
+    public function tolakTunai(Pesanan $pesanan)
+    {
+        // Hanya pesanan tunai yang belum dibayar
+        $updated = Pesanan::query()
+            ->whereKey($pesanan->id)
+            ->where('metode_bayar', 'tunai')
+            ->where('status', 'menunggu_pembayaran')
+            ->update([
+                'status' => 'batal',
+                'kasir_id' => Auth::id(), // tercatat siapa yang menolak
+            ]);
+
+        if ($updated === 0) {
+            return back()->with('error', 'Pesanan ini sudah dibayar atau diproses kasir lain.');
+        }
+
+        return redirect()->route('kasir.index')
+            ->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' ditolak.');
+    }
+
     // Batalkan validasi yang tidak sengaja: PATCH /kasir/{pesanan}/undo
     public function undo(Pesanan $pesanan){
+        
         // Status sebelum divalidasi: tunai = belum bayar, transfer = menunggu dicek
         $statusAwal = $pesanan->metode_bayar == 'tunai' ? 'menunggu_pembayaran' : 'menunggu_validasi';
 
