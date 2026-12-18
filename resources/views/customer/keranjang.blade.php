@@ -70,7 +70,7 @@
                     Yuk, pilih makanan dan minuman favoritmu!
                 </p>
 
-                <a href="{{ route('customer.menu', ['no_meja' => session('no_meja')]) }}"
+                <a href="{{ route('customer.menu', ['no_meja' => session('no_meja', 1)]) }}"
                     class="mt-5 inline-flex rounded-full bg-[#ad3b00] px-6 py-3 text-sm font-semibold text-white">
                     Lihat Katalog Menu
                 </a>
@@ -202,7 +202,7 @@
 
             <div class="flex items-center justify-between gap-3 mt-4">
                 {{-- Tombol Tambah Pesanan Lainnya --}}
-                <a href="{{ route('customer.menu', ['no_meja' => session('no_meja')]) }}"
+                <a href="{{ route('customer.menu', ['no_meja' => session('no_meja', 1)]) }}"
                     class="flex-1 text-center rounded-xl border border-[#b33d00] px-3 py-3 text-sm font-semibold text-[#b33d00]">
                     + Tambah Pesanan Lainnya
                 </a>

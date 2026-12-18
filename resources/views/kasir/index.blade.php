@@ -303,17 +303,25 @@
                     </div>
                 </div>
 
-                {{-- Footer: Batal & Terima Bayar (aktif kalau uang cukup) --}}
+                {{-- Footer: Tolak & Terima Bayar (aktif kalau uang cukup), sama seperti modal transfer --}}
                 <div class="bg-almond border-t border-caramel/30 flex justify-end gap-3 px-7 py-5">
-                    <button type="button" onclick="this.closest('dialog').close()"
-                            class="bg-white border border-caramel text-caramel font-semibold rounded-full px-8 py-3">
-                        Batal
+                    {{-- type="button": tidak mengirim form bayar, tapi mengirim form tolak di bawah --}}
+                    <button type="button"
+                            onclick="if (confirm('Tolak pesanan {{ $pesanan->kode_unik }}? Pelanggan belum membayar.')) document.getElementById('tolak-tunai-{{ $pesanan->id }}').submit()"
+                            class="bg-red-700 text-white font-semibold rounded-full px-8 py-3">
+                        ✕ Tolak
                     </button>
                     <button type="submit" disabled
                             class="bg-green-700 text-white font-semibold rounded-full px-8 py-3 disabled:opacity-40">
                         ✓ Terima Bayar
                     </button>
                 </div>
+            </form>
+
+            {{-- Form tolak di luar form bayar, karena form tidak boleh di dalam form --}}
+            <form id="tolak-tunai-{{ $pesanan->id }}" action="{{ route('kasir.tolak-tunai', $pesanan) }}" method="POST">
+                @csrf
+                @method('PATCH')
             </form>
         </dialog>
     @endforeach
