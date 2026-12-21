@@ -118,7 +118,7 @@
                                 </td>
 
                                 <td class="whitespace-nowrap px-5 py-5">
-                                    {{ $pesanan->created_at->format('H:i') }} WITA
+                                    {{ $pesanan->updated_at->format('H:i') }} WITA
                                 </td>
 
                                 <td class="px-5 py-5">

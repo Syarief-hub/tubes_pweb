@@ -58,7 +58,7 @@
 
                     <p class="mt-1 text-sm text-[#76675e]">
                         Selesai pada
-                        {{ $pesanan->updated_at->format('d M Y, H:i') }} WIB
+                        {{ $pesanan->updated_at->format('d M Y, H:i') }} WITA
                     </p>
 
                 </div>
