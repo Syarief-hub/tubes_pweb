@@ -77,18 +77,6 @@
                         <td class="px-4 py-3">{{ $pesanan->created_at->timezone('Asia/Jakarta')->format('H:i') }} WITA</td>
                         @if ($status !== 'selesai')
                             <td class="px-4 py-3 space-y-2">
-                                @if ($pesanan->status === 'diproses')
-                                    <form method="POST" action="{{ route('kasir.selesai', $pesanan) }}"
-                                        onsubmit="return confirm('Tandai pesanan {{ $pesanan->kode_unik }} selesai?')">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" style="width: 100px"
-                                            class="bg-green-700 text-white hover:bg-green-800 rounded-lg px-3 py-1.5 text-xs cursor-pointer">
-                                            Tandai selesai
-                                        </button>
-                                    </form>
-                                @endif
-
                                 {{-- Undo: kembalikan ke antrean kalau kasir salah validasi --}}
                                 <form method="POST" action="{{ route('kasir.undo', $pesanan) }}"
                                     onsubmit="return confirm('Kembalikan pesanan {{ $pesanan->kode_unik }} ke antrean?')">

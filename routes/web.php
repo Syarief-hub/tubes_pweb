@@ -115,7 +115,6 @@ Route::middleware(['auth', 'role:kasir'])
         Route::post('/{pesanan}/item', [KasirController::class, 'tambahItem'])->name('tambah-item');
         
         // tambahan
-        Route::patch('/{pesanan}/selesai', [KasirController::class, 'selesai'])->name('selesai');
         Route::patch('/{pesanan}/undo', [KasirController::class, 'undo'])->name('undo');
         Route::patch('/{pesanan}/tolak-tunai', [KasirController::class, 'tolakTunai'])->name('tolak-tunai');
     });
@@ -137,8 +136,9 @@ Route::middleware(['auth', 'role:kasir'])
 //     });
 
 
-Route::prefix('waiter')
-    ->name('waiter.')
+Route::middleware(['auth', 'role:witers'])
+    ->prefix('waiter')
+    ->name('waiter.') 
     ->group(function () {
 
         // Halaman pesanan aktif

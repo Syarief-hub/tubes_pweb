@@ -4,75 +4,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
 
     <title>Pesanan Aktif | Resto QR</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-[#fffaf6] text-[#29231f]">
+<body class="min-h-screen bg-[#fffaf6] text-[#29231f] md:flex">
 
     {{-- NAVBAR --}}
-    <nav class="border-b border-[#eee3dc] bg-[#fff5ef]">
-        <div class="mx-auto flex min-h-[70px] max-w-[1500px] items-center justify-between px-6 lg:px-8">
-
-            <div class="flex items-center gap-12">
-
-                <a href="{{ route('waiter.pesanan-aktif') }}" class="text-2xl font-bold tracking-tight text-[#a43d08]">
-                    <span class="mr-2">✣</span>
-                    Resto QR
-                </a>
-
-                <div class="flex h-[70px] items-center gap-8">
-
-                    <a href="{{ route('waiter.pesanan-aktif') }}"
-                        class="flex h-full items-center border-b-2 border-[#a43d08] px-1 font-semibold text-[#a43d08]">
-                        Pesanan Aktif
-                    </a>
-
-                    {{-- Akan dihubungkan ke halaman riwayat pada tahap berikutnya --}}
-                    <a href="{{ route('waiter.riwayat') }}"
-                        class="flex h-full items-center px-1 font-medium text-[#554941] hover:text-[#a43d08]">
-                        Riwayat Selesai
-                    </a>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-8">
-
-                <div class="flex items-center gap-3">
-                    <div
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-[#ffe0d1] font-bold text-[#963900]">
-                        {{ strtoupper(substr(auth()->user()->name ?? 'W', 0, 1)) }}
-                    </div>
-
-                    <div class="hidden sm:block">
-                        <p class="font-semibold">
-                            {{ auth()->user()->name ?? 'Waiter' }}
-                        </p>
-                        <p class="text-sm text-[#76675e]">
-                            Waiter • Pintu Dapur
-                        </p>
-                    </div>
-                </div>
-
-                <div class="h-9 w-px bg-[#e8d7ce]"></div>
-
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-
-                    <button type="submit" class="font-semibold text-[#554941] hover:text-red-600">
-                        ↪ Keluar
-                    </button>
-                </form>
-
-            </div>
-        </div>
-    </nav>
+    <x-app-sidebar />
 
 
     {{-- KONTEN --}}
-    <main class="mx-auto max-w-[1500px] px-6 py-9 lg:px-8">
+    <main class="min-w-0 flex-1 px-6 py-9 md:ml-64 lg:px-8">
 
         {{-- HEADER --}}
         <div class="mb-9 flex flex-wrap items-center justify-between gap-4">
@@ -97,8 +45,7 @@
 
         {{-- NOTIFIKASI --}}
         @if (session('success'))
-            <div
-                class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-3 text-sm font-medium text-green-700">
+            <div class="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-3 text-sm font-medium text-green-700">
                 {{ session('success') }}
             </div>
         @endif
@@ -125,8 +72,7 @@
                                 </p>
                             </div>
 
-                            <span
-                                class="shrink-0 rounded-full bg-[#e9fbf3] px-3 py-1.5 text-xs font-semibold text-[#087d59]">
+                            <span class="shrink-0 rounded-full bg-[#e9fbf3] px-3 py-1.5 text-xs font-semibold text-[#087d59]">
                                 ✓ Pembayaran Terverifikasi
                             </span>
 
@@ -167,7 +113,7 @@
 
                             <div class="space-y-2">
 
-                                @foreach ($pesanan->detailPesanans as $detail)
+                                @foreach ($pesanan->details as $detail)
                                     <div class="flex items-start gap-2 text-sm">
 
                                         <span class="font-bold text-[#a43d08]">
@@ -190,8 +136,7 @@
 
 
                         {{-- TOMBOL SELESAI --}}
-                        <form action="{{ route('waiter.pesanan.selesai', $pesanan->id) }}" method="POST"
-                            class="mt-auto"
+                        <form action="{{ route('waiter.pesanan.selesai', $pesanan->id) }}" method="POST" class="mt-auto"
                             onsubmit="return confirm('Pastikan nama pelanggan dan nomor meja sudah sesuai, serta pesanan telah diserahkan. Tandai pesanan ini selesai?')">
 
                             @csrf

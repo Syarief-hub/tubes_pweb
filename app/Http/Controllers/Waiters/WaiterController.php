@@ -15,16 +15,16 @@ class WaiterController extends Controller
      */
     public function index()
     {
-        $pesanans = Pesanan::with(['detailPesanans.menu'])
+        $pesanans = Pesanan::with(['details.menu'])
             ->where('status', 'diproses')
             ->latest('created_at')
             ->get();
 
         // Menghitung jumlah macam menu dan total porsi.
         $pesanans->each(function ($pesanan) {
-            $pesanan->total_macam_menu = $pesanan->detailPesanans->count();
+            $pesanan->total_macam_menu = $pesanan->details->count();
 
-            $pesanan->total_porsi = $pesanan->detailPesanans->sum('qty');
+            $pesanan->total_porsi = $pesanan->details->sum('qty');
         });
 
         $totalPesananAktif = $pesanans->count();
@@ -70,7 +70,7 @@ class WaiterController extends Controller
         // Pencarian berdasarkan kode pesanan atau nomor meja.
         $keyword = $request->input('search');
 
-        $query = Pesanan::with(['detailPesanans.menu'])
+        $query = Pesanan::with(['details.menu'])
             ->where('status', 'selesai')
             ->whereDate('updated_at', $tanggal);
 
@@ -87,9 +87,9 @@ class WaiterController extends Controller
             ->withQueryString();
 
         $pesanans->getCollection()->each(function ($pesanan) {
-            $pesanan->total_macam_menu = $pesanan->detailPesanans->count();
+            $pesanan->total_macam_menu = $pesanan->details->count();
 
-            $pesanan->total_porsi = $pesanan->detailPesanans->sum('qty');
+            $pesanan->total_porsi = $pesanan->details->sum('qty');
         });
 
         // Jumlah seluruh pesanan selesai pada tanggal yang dipilih.
@@ -110,11 +110,11 @@ class WaiterController extends Controller
         // Hanya pesanan yang sudah selesai boleh dilihat melalui halaman ini.
         abort_unless($pesanan->status === 'selesai', 404);
 
-        $pesanan->load(['detailPesanans.menu']);
+        $pesanan->load(['details.menu']);
 
-        $totalMacamMenu = $pesanan->detailPesanans->count();
+        $totalMacamMenu = $pesanan->details->count();
 
-        $totalPorsi = $pesanan->detailPesanans->sum('qty');
+        $totalPorsi = $pesanan->details->sum('qty');
 
         return view('waiters.detail-riwayat', compact(
             'pesanan',

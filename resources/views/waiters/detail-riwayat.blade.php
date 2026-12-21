@@ -4,71 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
 
     <title>Detail Pesanan | Resto QR</title>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="min-h-screen bg-[#fffaf6] text-[#29231f]">
+<body class="min-h-screen bg-[#fffaf6] text-[#29231f] md:flex">
 
-    {{-- NAVBAR --}}
-    <nav class="border-b border-[#eee3dc] bg-[#fff5ef]">
-        <div class="mx-auto flex min-h-[70px] max-w-[1500px] items-center justify-between px-6 lg:px-8">
-
-            <div class="flex items-center gap-12">
-
-                <a href="{{ route('waiter.pesanan-aktif') }}" class="text-2xl font-bold tracking-tight text-[#a43d08]">
-                    <span class="mr-2">✣</span>
-                    Resto QR
-                </a>
-
-                <div class="flex h-[70px] items-center gap-8">
-
-                    <a href="{{ route('waiter.pesanan-aktif') }}"
-                        class="flex h-full items-center px-1 font-medium text-[#554941] hover:text-[#a43d08]">
-                        Pesanan Aktif
-                    </a>
-
-                    <a href="{{ route('waiter.riwayat') }}"
-                        class="flex h-full items-center border-b-2 border-[#a43d08] px-1 font-semibold text-[#a43d08]">
-                        Riwayat Selesai
-                    </a>
-
-                </div>
-            </div>
-
-            <div class="flex items-center gap-8">
-
-                <div class="flex items-center gap-3">
-                    <div
-                        class="flex h-10 w-10 items-center justify-center rounded-full bg-[#ffe0d1] font-bold text-[#963900]">
-                        W
-                    </div>
-
-                    <div class="hidden sm:block">
-                        <p class="font-semibold">Waiter</p>
-                        <p class="text-sm text-[#76675e]">Waiter • Pintu Dapur</p>
-                    </div>
-                </div>
-
-                <div class="h-9 w-px bg-[#e8d7ce]"></div>
-
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-
-                    <button type="submit" class="font-semibold text-[#554941] hover:text-red-600">
-                        ↪ Keluar
-                    </button>
-                </form>
-
-            </div>
-        </div>
-    </nav>
+    <x-app-sidebar />
 
 
     {{-- KONTEN --}}
-    <main class="mx-auto max-w-[1500px] px-6 py-8 lg:px-8">
+    <main class="min-w-0 flex-1 px-6 py-9 md:ml-64 lg:px-8">
 
         {{-- KEMBALI --}}
         <a href="{{ route('waiter.riwayat', request()->query()) }}"
@@ -207,7 +158,7 @@
 
                 <div class="divide-y divide-[#eee8e3]">
 
-                    @foreach ($pesanan->detailPesanans as $detail)
+                    @foreach ($pesanan->details as $detail)
                         <div class="flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-start">
 
                             {{-- GAMBAR MENU --}}
