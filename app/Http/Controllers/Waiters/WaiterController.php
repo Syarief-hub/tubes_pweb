@@ -17,7 +17,7 @@ class WaiterController extends Controller
     {
         $pesanans = Pesanan::with(['details.menu'])
             ->where('status', 'diproses')
-            ->latest('created_at')
+            ->oldest('created_at')
             ->get();
 
         // Menghitung jumlah macam menu dan total porsi.
