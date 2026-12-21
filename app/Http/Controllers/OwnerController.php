@@ -17,11 +17,13 @@ class OwnerController extends Controller
             'status' => ['nullable', 'in:diproses,selesai,batal'],
         ]);
 
-        $orders = Pesanan::query()
-            ->where('status', 'selesai');
+        $total = Pesanan::query()
+            ->whereIn('status', ['diproses', 'selesai'])
+            ->sum('total_tagihan');
 
-        $total = (clone $orders)->sum('total_tagihan');
-        $selesai = (clone $orders)->count();
+        $selesai = Pesanan::query()
+            ->where('status', 'selesai')
+            ->count();
 
         $totalTransaksi = Pesanan::query()
             ->whereIn('status', ['diproses', 'selesai', 'batal'])
@@ -62,7 +64,7 @@ class OwnerController extends Controller
             ->where('role', 'kasir')
             ->withCount([
                 'pesanans' => function ($query) {
-                    $query->where('status', 'selesai');
+                    $query->whereIn('status', ['diproses', 'selesai']);
                 },
             ])
             ->orderByDesc('pesanans_count')

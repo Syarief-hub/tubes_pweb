@@ -63,7 +63,7 @@
                         <div class="flex items-start justify-between gap-3">
 
                             <div>
-                                <h2 class="text-4xl font-bold tracking-tight">
+                                <h2 class="text-3xl font-bold tracking-tight">
                                     MEJA {{ str_pad($pesanan->no_meja, 2, '0', STR_PAD_LEFT) }}
                                 </h2>
 
@@ -92,7 +92,7 @@
 
                             <p class="flex items-center gap-2 text-[#65554b]">
                                 <span>◷</span>
-                                {{ $pesanan->created_at->format('H:i') }} WIB
+                                {{ $pesanan->created_at->format('H:i') }} WITA
                             </p>
 
                         </div>
@@ -131,6 +131,15 @@
 
                         </div>
 
+                        {{-- CATATAN DAPUR --}}
+                        <div class="mt-4 rounded-xl border border-[#f0c9a8] bg-[#fff3e6] px-4 py-3">
+                            <p class="text-xs font-bold uppercase tracking-wide text-[#a43d08]">
+                                Catatan Dapur
+                            </p>
+                            <p class="mt-1 text-sm font-medium text-[#554941]">
+                                {{ $pesanan->catatan_dapur ?: '-' }}
+                            </p>
+                        </div>
 
                         <div class="my-4 border-t border-[#eee8e3]"></div>
 
