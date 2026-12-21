@@ -23,7 +23,6 @@ class CheckoutController extends Controller
         // Memeriksa apakah ada konfirmasi checkout
         $confirmation = session('checkout_confirmation');
         if ($confirmation) {
-
             return view('customer.checkout');
         }
 
@@ -332,7 +331,7 @@ class CheckoutController extends Controller
 
                 // Menyimpan seluruh detail menu
                 foreach ($detailItems as $detail) {
-                    $pesanan->details()->create($detail);
+                    $pesanan->detailPesanans()->create($detail);
                 }
 
                 return $pesanan;
