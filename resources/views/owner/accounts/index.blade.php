@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,6 +13,7 @@
 
     <title>Kelola Akun - Nafil Cafe</title>
 </head>
+
 <body class="min-h-screen bg-[#f2ede7] text-[#552919] antialiased">
     <div class="min-h-screen md:flex">
         <x-app-sidebar />
@@ -29,7 +31,8 @@
             </header>
 
             <div class="mx-auto max-w-[1600px] space-y-6 px-5 py-7 sm:px-8">
-                <section class="overflow-hidden rounded-2xl bg-gradient-to-r from-[#64120c] to-[#ab7843] px-6 py-7 text-white shadow-lg sm:px-8">
+                <section
+                    class="overflow-hidden rounded-2xl bg-gradient-to-r from-[#64120c] to-[#ab7843] px-6 py-7 text-white shadow-lg sm:px-8">
                     <p class="text-sm font-medium text-white/75">Pengaturan staf</p>
                     <h1 class="mt-2 text-2xl font-bold sm:text-3xl">Kelola akun</h1>
                     <p class="mt-2 max-w-xl text-sm leading-6 text-white/80">
@@ -38,14 +41,12 @@
                 </section>
 
                 @if (session('success'))
-                    <dialog
-                        id="account-success-modal"
-                        aria-labelledby="account-success-title"
+                    <dialog id="account-success-modal" aria-labelledby="account-success-title"
                         aria-describedby="account-success-message"
-                        class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-transparent p-0 backdrop:bg-[#552919]/60"
-                    >
+                        class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-transparent p-0 backdrop:bg-[#552919]/60">
                         <div class="rounded-2xl border border-[#ab7843]/20 bg-white p-6 text-center shadow-xl">
-                            <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700">
+                            <span
+                                class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-700">
                                 <span class="material-symbols-outlined text-3xl" aria-hidden="true">
                                     check_circle
                                 </span>
@@ -58,11 +59,8 @@
                                 {{ session('success') }}
                             </p>
 
-                            <button
-                                type="button"
-                                onclick="document.getElementById('account-success-modal').close()"
-                                class="mt-6 w-full rounded-xl bg-[#64120c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#552919] focus:outline-none focus:ring-4 focus:ring-[#64120c]/20"
-                            >
+                            <button type="button" onclick="document.getElementById('account-success-modal').close()"
+                                class="mt-6 w-full rounded-xl bg-[#64120c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#552919] focus:outline-none focus:ring-4 focus:ring-[#64120c]/20">
                                 Tutup
                             </button>
                         </div>
@@ -78,10 +76,7 @@
                 @endif
 
                 @if ($errors->any())
-                    <div
-                        role="alert"
-                        class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-                    >
+                    <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                         <p class="font-semibold">Periksa kembali data yang dimasukkan.</p>
                         <ul class="mt-1 list-inside list-disc">
                             @foreach ($errors->all() as $error)
@@ -92,12 +87,11 @@
                 @endif
 
                 <div class="grid items-stretch gap-6 lg:grid-cols-[minmax(300px,0.85fr)_minmax(0,1.5fr)]">
-                    <section
-                        id="buat-akun"
-                        class="h-full rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm sm:p-6"
-                    >
+                    <section id="buat-akun"
+                        class="h-full rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm sm:p-6">
                         <div class="mb-6 flex items-start gap-3">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
+                            <span
+                                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f2ede7] text-[#64120c]">
                                 <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
                             </span>
 
@@ -116,17 +110,10 @@
                                 <label for="name" class="mb-1.5 block text-sm font-semibold">
                                     Nama lengkap
                                 </label>
-                                <input
-                                    id="name"
-                                    name="name"
-                                    type="text"
-                                    value="{{ old('name') }}"
-                                    autocomplete="name"
-                                    required
-                                    aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
+                                <input id="name" name="name" type="text" value="{{ old('name') }}" autocomplete="name"
+                                    required aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}"
                                     class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#552919]/40 focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
-                                    placeholder="Contoh: Siti Aminah"
-                                >
+                                    placeholder="Contoh: Siti Aminah">
                                 @error('name')
                                     <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
                                 @enderror
@@ -136,17 +123,11 @@
                                 <label for="email" class="mb-1.5 block text-sm font-semibold">
                                     Email
                                 </label>
-                                <input
-                                    id="email"
-                                    type="email"
-                                    name="email"
-                                    value="{{ old('email') }}"
-                                    autocomplete="email"
-                                    required
+                                <input id="email" type="email" name="email" value="{{ old('email') }}"
+                                    autocomplete="email" required
                                     aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
                                     class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#552919]/40 focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
-                                    placeholder="nama@email.com"
-                                >
+                                    placeholder="nama@email.com">
                                 @error('email')
                                     <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
                                 @enderror
@@ -156,17 +137,16 @@
                                 <label for="role" class="mb-1.5 block text-sm font-semibold">
                                     Peran akun
                                 </label>
-                                <select
-                                    id="role"
-                                    name="role"
-                                    required
-                                    class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
-                                >
+                                <select id="role" name="role" required
+                                    class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10">
                                     <option value="kasir" @selected(old('role', 'kasir') === 'kasir')>
                                         Kasir
                                     </option>
                                     <option value="admin" @selected(old('role') === 'admin')>
                                         Admin
+                                    </option>
+                                    <option value="witers" @selected(old('role') === 'witers')>
+                                        Witers
                                     </option>
                                 </select>
                                 @error('role')
@@ -178,17 +158,11 @@
                                 <label for="password" class="mb-1.5 block text-sm font-semibold">
                                     Password
                                 </label>
-                                <input
-                                    id="password"
-                                    type="password"
-                                    name="password"
-                                    autocomplete="new-password"
-                                    minlength="8"
-                                    required
+                                <input id="password" type="password" name="password" autocomplete="new-password"
+                                    minlength="8" required
                                     aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
                                     class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#552919]/40 focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
-                                    placeholder="Minimal 8 karakter"
-                                >
+                                    placeholder="Minimal 8 karakter">
                                 @error('password')
                                     <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
                                 @enderror
@@ -198,22 +172,14 @@
                                 <label for="password_confirmation" class="mb-1.5 block text-sm font-semibold">
                                     Konfirmasi password
                                 </label>
-                                <input
-                                    id="password_confirmation"
-                                    type="password"
-                                    name="password_confirmation"
-                                    autocomplete="new-password"
-                                    minlength="8"
-                                    required
+                                <input id="password_confirmation" type="password" name="password_confirmation"
+                                    autocomplete="new-password" minlength="8" required
                                     class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#552919]/40 focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
-                                    placeholder="Ulangi password"
-                                >
+                                    placeholder="Ulangi password">
                             </div>
 
-                            <button
-                                type="submit"
-                                class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#64120c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#552919] focus:outline-none focus:ring-4 focus:ring-[#64120c]/20"
-                            >
+                            <button type="submit"
+                                class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#64120c] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#552919] focus:outline-none focus:ring-4 focus:ring-[#64120c]/20">
                                 <span class="material-symbols-outlined text-xl" aria-hidden="true">add</span>
                                 Buat akun
                             </button>
@@ -221,7 +187,8 @@
                     </section>
 
                     <section class="min-w-0 overflow-hidden rounded-2xl border border-[#ab7843]/20 bg-white shadow-sm">
-                        <div class="flex flex-col gap-3 border-b border-[#ab7843]/15 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                        <div
+                            class="flex flex-col gap-3 border-b border-[#ab7843]/15 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                             <div>
                                 <h2 class="font-bold">Daftar akun staf</h2>
                                 <p class="mt-1 text-sm text-[#552919]/60">
@@ -229,7 +196,8 @@
                                 </p>
                             </div>
 
-                            <span class="w-fit rounded-full bg-[#f2ede7] px-3 py-1.5 text-xs font-semibold text-[#64120c]">
+                            <span
+                                class="w-fit rounded-full bg-[#f2ede7] px-3 py-1.5 text-xs font-semibold text-[#64120c]">
                                 {{ number_format($users->total(), 0, ',', '.') }} akun
                             </span>
                         </div>
@@ -250,7 +218,8 @@
                                         <tr class="transition hover:bg-[#f2ede7]/60">
                                             <td class="px-5 py-4">
                                                 <div class="flex items-center gap-3">
-                                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#64120c]/10 font-bold text-[#64120c]">
+                                                    <span
+                                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#64120c]/10 font-bold text-[#64120c]">
                                                         {{ strtoupper(substr($user->name, 0, 1)) }}
                                                     </span>
                                                     <span class="font-semibold text-[#552919]">
@@ -265,31 +234,34 @@
 
                                             <td class="px-5 py-4">
                                                 @if ($user->role === 'admin')
-                                                    <span class="inline-flex rounded-full bg-[#64120c]/10 px-2.5 py-1 text-xs font-semibold text-[#64120c]">
+                                                    <span
+                                                        class="inline-flex rounded-full bg-[#64120c]/10 px-2.5 py-1 text-xs font-semibold text-[#64120c]">
                                                         Admin
                                                     </span>
-                                                @else
-                                                    <span class="inline-flex rounded-full bg-[#ab7843]/15 px-2.5 py-1 text-xs font-semibold text-[#552919]">
+                                                @elseif ($user->role === 'kasir')
+                                                    <span
+                                                        class="inline-flex rounded-full bg-[#ab7843]/15 px-2.5 py-1 text-xs font-semibold text-[#552919]">
                                                         Kasir
+                                                    </span>
+                                                @else
+                                                    <span
+                                                        class="inline-flex rounded-full bg-[#64120c]/10 px-2.5 py-1 text-xs font-semibold text-[#64120c]">
+                                                        Witers
                                                     </span>
                                                 @endif
                                             </td>
 
                                             <td class="px-5 py-4 text-right">
-                                                <form
-                                                    method="POST"
+                                                <form method="POST"
                                                     action="{{ route('owner.accounts.destroy', $user->id) }}"
-                                                    onsubmit="return confirm('Yakin ingin menghapus akun ini?')"
-                                                >
+                                                    onsubmit="return confirm('Yakin ingin menghapus akun ini?')">
                                                     @csrf
                                                     @method('DELETE')
 
-                                                    <button
-                                                        type="submit"
-                                                        aria-label="Hapus akun {{ $user->name }}"
-                                                        class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 hover:text-red-900"
-                                                    >
-                                                        <span class="material-symbols-outlined text-lg" aria-hidden="true">delete</span>
+                                                    <button type="submit" aria-label="Hapus akun {{ $user->name }}"
+                                                        class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 hover:text-red-900">
+                                                        <span class="material-symbols-outlined text-lg"
+                                                            aria-hidden="true">delete</span>
                                                         Hapus
                                                     </button>
                                                 </form>
@@ -298,7 +270,8 @@
                                     @empty
                                         <tr>
                                             <td colspan="4" class="px-5 py-12 text-center">
-                                                <span class="material-symbols-outlined text-4xl text-[#ab7843]/60" aria-hidden="true">
+                                                <span class="material-symbols-outlined text-4xl text-[#ab7843]/60"
+                                                    aria-hidden="true">
                                                     group
                                                 </span>
                                                 <p class="mt-2 font-semibold">Belum ada akun staf</p>
@@ -323,4 +296,5 @@
         </main>
     </div>
 </body>
+
 </html>
