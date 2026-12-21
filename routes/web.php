@@ -11,6 +11,7 @@ use App\Http\Controllers\Customer\PesananController;
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\OwnerUserController;
+use App\Http\Controllers\Waiters\WaiterController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama mengarah ke katalog menu.
@@ -22,7 +23,7 @@ Route::get('/', function () {
 
 // Rute customer.
 Route::name('customer.')->group(function () {
-    Route::get('/menu/{no_meja}', [MenuController::class, 'index'])->name('menu');    
+    Route::get('/menu/{no_meja}', [MenuController::class, 'index'])->name('menu');
     Route::get('/menu', function () {
         return redirect()->route('customer.menu', [
             'no_meja' => session('no_meja', 1),
@@ -117,4 +118,40 @@ Route::middleware(['auth', 'role:kasir'])
         Route::patch('/{pesanan}/selesai', [KasirController::class, 'selesai'])->name('selesai');
         Route::patch('/{pesanan}/undo', [KasirController::class, 'undo'])->name('undo');
         Route::patch('/{pesanan}/tolak-tunai', [KasirController::class, 'tolakTunai'])->name('tolak-tunai');
+    });
+
+
+
+
+// Route::middleware(['auth'])
+//     ->prefix('waiter')
+//     ->name('waiter.')
+//     ->group(function () {
+//         // Halaman pesanan aktif
+//         Route::get('/pesanan-aktif', [WaiterController::class, 'index'])
+//             ->name('pesanan-aktif');
+
+//         // Tandai pesanan sudah selesai diantarkan
+//         Route::patch('/pesanan/{pesanan}/selesai', [WaiterController::class, 'selesaikan'])
+//             ->name('pesanan.selesai');
+//     });
+
+
+Route::prefix('waiter')
+    ->name('waiter.')
+    ->group(function () {
+
+        // Halaman pesanan aktif
+        Route::get('/pesanan-aktif', [WaiterController::class, 'index'])
+            ->name('pesanan-aktif');
+
+        // Tandai pesanan selesai
+        Route::patch('/pesanan/{pesanan}/selesai', [WaiterController::class, 'selesaikan'])
+            ->name('pesanan.selesai');
+
+        Route::get('/riwayat-selesai', [WaiterController::class, 'riwayat'])
+            ->name('riwayat');
+
+        Route::get('/riwayat-selesai/{pesanan}', [WaiterController::class, 'detailRiwayat'])
+            ->name('riwayat.detail');
     });
