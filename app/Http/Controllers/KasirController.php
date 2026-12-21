@@ -350,23 +350,5 @@ class KasirController extends Controller
         $pesanan->update([
             'total_tagihan' => $totalItem + $this->pajak($totalItem)
         ]);
-    }
-
-    // Tandai pesanan selesai: PATCH /kasir/{pesanan}/selesai
-    public function selesai(Pesanan $pesanan)
-    {
-        $updated = Pesanan::query()
-            ->whereKey($pesanan->id)
-            ->where('status', 'diproses') // pengaman: hanya dari diproses
-            ->update([
-                'status' => 'selesai',
-                'kasir_id' => Auth::id(),
-            ]);
-
-        if ($updated === 0) {
-            return back()->with('error', 'Pesanan ini tidak sedang diproses.');
-        }
-
-        return back()->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' selesai.');
-    }
+    }   
 }

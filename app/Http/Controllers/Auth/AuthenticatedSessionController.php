@@ -36,7 +36,7 @@ class AuthenticatedSessionController extends Controller
         } elseif ($request->user()->role == 'kasir') {
             return redirect()->route('kasir.index');
         } elseif ($request->user()->role == 'witers') {
-            return redirect()->route('witers.dashboard');
+            return redirect()->route('waiter.pesanan-aktif');
         }
 
         return redirect()->intended(route('dashboard'));
