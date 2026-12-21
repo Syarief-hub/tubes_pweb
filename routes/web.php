@@ -11,7 +11,6 @@ use App\Http\Controllers\Customer\PesananController;
 use App\Http\Controllers\KasirController;
 use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\OwnerUserController;
-use App\Http\Controllers\witers\WitersController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman utama mengarah ke katalog menu.
@@ -119,10 +118,3 @@ Route::middleware(['auth', 'role:kasir'])
         Route::patch('/{pesanan}/undo', [KasirController::class, 'undo'])->name('undo');
         Route::patch('/{pesanan}/tolak-tunai', [KasirController::class, 'tolakTunai'])->name('tolak-tunai');
     });
-
-Route::middleware(['auth', 'role:witers'])->prefix('witers')->name('witers.')->group(function () {
-        Route::get('/dashboard', [WitersController::class, 'dashboard'])->name('dashboard');
-        Route::get('/riwayat', [WitersController::class, 'history'])->name('history');
-        Route::patch('/{pesanan}/selesai', [WitersController::class, 'selesai'])->name('selesai');
-        Route::get('/{pesanan}', [WitersController::class, 'show'])->name('show');
-});
