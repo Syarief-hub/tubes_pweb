@@ -276,7 +276,7 @@
                                                     <button type="button" aria-label="Reset password {{ $user->name }}"
                                                         title="Reset password"
                                                         onclick="document.getElementById('reset-password-{{ $user->id }}').showModal()"
-                                                        class="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#552919] hover:bg-[#f2ede7]">
+                                                        class="cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-md text-[#552919] hover:bg-[#f2ede7]">
                                                         <span class="material-symbols-outlined"
                                                             aria-hidden="true">lock_reset</span>
                                                     </button>
@@ -337,7 +337,7 @@
 
                                                         <button type="submit" aria-label="Hapus akun {{ $user->name }}"
                                                             title="Hapus akun"
-                                                            class="inline-flex h-9 w-9 items-center justify-center rounded-md text-red-700 hover:bg-red-50">
+                                                            class="cursor-pointer inline-flex h-9 w-9 items-center justify-center rounded-md text-red-700 hover:bg-red-50">
                                                             <span class="material-symbols-outlined"
                                                                 aria-hidden="true">delete</span>
                                                         </button>
