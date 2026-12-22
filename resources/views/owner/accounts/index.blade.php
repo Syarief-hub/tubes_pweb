@@ -227,9 +227,9 @@
                                 <thead class="bg-[#f2ede7] text-xs uppercase tracking-wide text-[#552919]/70">
                                     <tr>
                                         <th class="w-[30%] px-2 py-3 font-semibold sm:px-5">Nama staf</th>
-                                        <th class="w-[32%] px-2 py-3 font-semibold sm:px-5">Email</th>
+                                        <th class="w-[28%] px-2 py-3 font-semibold sm:px-5">Email</th>
                                         <th class="w-[18%] px-2 py-3 font-semibold sm:px-5">Peran</th>
-                                        <th class="w-[20%] px-2 py-3 text-right font-semibold sm:px-5">Aksi</th>
+                                        <th class="w-[24%] px-2 py-3 text-right font-semibold sm:px-5">Aksi</th>
                                     </tr>
                                 </thead>
 
@@ -271,20 +271,78 @@
                                                 @endif
                                             </td>
 
-                                            <td class="px-2 py-4 text-right sm:px-5">
-                                                <form method="POST"
-                                                    action="{{ route('owner.accounts.destroy', $user->id) }}"
-                                                    onsubmit="return confirm('Yakin ingin menghapus akun ini?')">
-                                                    @csrf
-                                                    @method('DELETE')
-
-                                                    <button type="submit" aria-label="Hapus akun {{ $user->name }}"
-                                                        class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-1 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 hover:text-red-900 sm:px-3 sm:text-sm">
-                                                        <span class="material-symbols-outlined text-lg"
-                                                            aria-hidden="true">delete</span>
-                                                        Hapus
+                                            <td class="px-2 py-4 sm:px-5">
+                                                <div class="flex flex-row items-center justify-end gap-2">
+                                                    <button type="button" aria-label="Reset password {{ $user->name }}"
+                                                        title="Reset password"
+                                                        onclick="document.getElementById('reset-password-{{ $user->id }}').showModal()"
+                                                        class="inline-flex h-9 w-9 items-center justify-center rounded-md text-[#552919] hover:bg-[#f2ede7]">
+                                                        <span class="material-symbols-outlined"
+                                                            aria-hidden="true">lock_reset</span>
                                                     </button>
-                                                </form>
+
+                                                    <dialog id="reset-password-{{ $user->id }}"
+                                                        class="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-transparent p-0 backdrop:bg-[#552919]/60">
+                                                        <form method="POST"
+                                                            action="{{ route('owner.accounts.reset-password', $user->id) }}"
+                                                            class="space-y-4 rounded-2xl bg-white p-6 shadow-xl">
+                                                            @csrf
+                                                            @method('PUT')
+
+                                                            <h2 class="text-lg font-bold">
+                                                                Reset password: {{ $user->name }}
+                                                            </h2>
+
+                                                            <div>
+                                                                <label for="password-{{ $user->id }}"
+                                                                    class="mb-1 block text-sm font-semibold">
+                                                                    Password baru
+                                                                </label>
+                                                                <input id="password-{{ $user->id }}" name="password"
+                                                                    type="password" minlength="8"
+                                                                    autocomplete="new-password" required
+                                                                    class="w-full rounded-xl border border-[#ab7843]/30 px-4 py-3 text-sm">
+                                                            </div>
+
+                                                            <div>
+                                                                <label for="password-confirmation-{{ $user->id }}"
+                                                                    class="mb-1 block text-sm font-semibold">
+                                                                    Konfirmasi password
+                                                                </label>
+                                                                <input id="password-confirmation-{{ $user->id }}"
+                                                                    name="password_confirmation" type="password"
+                                                                    minlength="8" autocomplete="new-password" required
+                                                                    class="w-full rounded-xl border border-[#ab7843]/30 px-4 py-3 text-sm">
+                                                            </div>
+
+                                                            <div class="flex justify-end gap-2">
+                                                                <button type="button"
+                                                                    onclick="this.closest('dialog').close()"
+                                                                    class="rounded-lg border px-4 py-2 text-sm">
+                                                                    Batal
+                                                                </button>
+                                                                <button type="submit"
+                                                                    class="rounded-lg bg-[#64120c] px-4 py-2 text-sm font-semibold text-white">
+                                                                    Simpan password
+                                                                </button>
+                                                            </div>
+                                                        </form>
+                                                    </dialog>
+
+                                                    <form method="POST"
+                                                        action="{{ route('owner.accounts.destroy', $user->id) }}"
+                                                        onsubmit="return confirm('Yakin ingin menghapus akun ini?')">
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button type="submit" aria-label="Hapus akun {{ $user->name }}"
+                                                            title="Hapus akun"
+                                                            class="inline-flex h-9 w-9 items-center justify-center rounded-md text-red-700 hover:bg-red-50">
+                                                            <span class="material-symbols-outlined"
+                                                                aria-hidden="true">delete</span>
+                                                        </button>
+                                                    </form>
+                                                </div>
                                             </td>
                                         </tr>
                                     @empty

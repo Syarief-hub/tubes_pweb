@@ -63,6 +63,7 @@ Route::middleware(['auth', 'role:owner'])
         Route::get('/dashboard', [OwnerController::class, 'index'])->name('dashboard');
         Route::get('/accounts', [OwnerUserController::class, 'index'])->name('accounts.index');
         Route::post('/accounts', [OwnerUserController::class, 'store'])->name('accounts.store');
+        Route::put('/accounts/{userId}/reset-password', [OwnerUserController::class, 'resetPassword'])->name('accounts.reset-password');
         Route::delete('/accounts/{userId}', [OwnerUserController::class, 'destroy'])->name('accounts.destroy');
     });
 
