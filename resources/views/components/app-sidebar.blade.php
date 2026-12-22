@@ -5,6 +5,7 @@
         'owner' => 'Owner dashboard',
         'admin' => 'Admin dashboard',
         'kasir' => 'Kasir dashboard',
+        'witers' => 'Waiter pesanan-aktif',
     ][$role] ?? 'Dashboard';
 @endphp
 
@@ -56,9 +57,26 @@
             </a>
         @elseif ($role === 'kasir')
             <a href="{{ route('kasir.index') }}"
-                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('kasir.*') ? 'bg-white/10 text-white' : 'text-white/70' }}">
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('kasir.index', 'kasir.edit') ? 'bg-white/10 text-white' : 'text-white/70' }}">
                 <span class="material-symbols-outlined text-xl" aria-hidden="true">receipt_long</span>
                 Antrean
+            </a>
+            <a href="{{ route('kasir.riwayat') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('kasir.riwayat') ? 'bg-white/10 text-white' : 'text-white/70' }}">
+                <span class="material-symbols-outlined text-xl" aria-hidden="true">history</span>
+                Riwayat
+            </a>
+        @elseif ($role === 'witers')
+            <a href="{{ route('waiter.pesanan-aktif') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('waiter.pesanan-aktif', 'waiter.pesanan.selesai') ? 'bg-white/10 text-white' : 'text-white/70' }}">
+                <span class="material-symbols-outlined text-xl" aria-hidden="true">receipt_long</span>
+                Pesanan Aktif
+            </a>
+
+            <a href="{{ route('waiter.riwayat') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-white/10 hover:text-white {{ request()->routeIs('waiter.riwayat', 'waiter.riwayat.detail') ? 'bg-white/10 text-white' : 'text-white/70' }}">
+                <span class="material-symbols-outlined text-xl" aria-hidden="true">history</span>
+                Riwayat
             </a>
         @endif
     </nav>

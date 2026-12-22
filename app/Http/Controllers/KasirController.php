@@ -31,22 +31,54 @@ class KasirController extends Controller
         ]);
     }
 
+    // Halaman riwayat: GET /kasir/riwayat?tanggal=..&cari=..
+    public function riwayat(Request $request){
+    $status = match ($request->status) {
+        'selesai' => 'selesai',
+        'batal', 'ditolak' => 'batal',
+        default => 'diproses',
+    };
+    
+    // Tanggal kosong = tampilkan semua tanggal.
+    $tanggal = $request->filled('tanggal') ? $request->tanggal : null;
+
+    $query = Pesanan::with('details.menu', 'kasir')
+        ->where('status', $status);
+
+    if ($status !== 'diproses' && $tanggal) {
+        $query->whereDate('created_at', $tanggal);
+    }
+
+    if ($request->filled('cari')) {
+        $query->where(function ($q) use ($request) {
+            $q->where('kode_unik', 'like', '%' . $request->cari . '%')
+                ->orWhere('nama_pelanggan', 'like', '%' . $request->cari . '%');
+        });
+    }
+
+    // Diproses: yang paling lama menunggu di atas (seperti antrean dapur)
+    // Selesai/Ditolak: yang terakhir diubah di atas
+    $pesanans = $status === 'diproses'
+        ? $query->oldest()->get()
+        : $query->latest('updated_at')->get();
+
+    return view('kasir.riwayat', compact('pesanans', 'tanggal', 'status'));
+}
+
     // Bukti transfer benar: PATCH /kasir/{pesanan}/konfirmasi
-    public function konfirmasi(Pesanan $pesanan)
-    {
+    public function konfirmasi(Pesanan $pesanan){
         return $this->prosesValidasi($pesanan, 'diproses', 'dikonfirmasi');
     }
 
     // Bukti transfer salah: PATCH /kasir/{pesanan}/tolak
-    public function tolak(Pesanan $pesanan)
-    {
-        // Pelanggan harus upload bukti ulang
-        return $this->prosesValidasi($pesanan, 'menunggu_pembayaran', 'ditolak');
+    public function tolak(Pesanan $pesanan){
+        // Bukti salah: pesanan dibatalkan & tercatat di riwayat, pelanggan pesan ulang
+        // (belum ada fitur upload ulang bukti transfer di sisi pelanggan)
+        return $this->prosesValidasi($pesanan, 'batal', 'ditolak');
     }
 
     // Halaman edit: GET /kasir/{pesanan}/edit?kategori=..
-    public function edit(Request $request, Pesanan $pesanan)
-    {
+    public function edit(Request $request, Pesanan $pesanan){
         // Pengaman: pesanan yang sudah diproses/selesai tidak bisa diubah
         if (!$this->bisaDiedit($pesanan)) {
             return redirect('/kasir')->with('pesan', 'Pesanan ini sudah tidak bisa diubah.');
@@ -66,7 +98,9 @@ class KasirController extends Controller
 
         // Hitung ringkasan
         $totalItem = $pesanan->details->sum('subtotal');
-        $kodeTransfer = $this->kodeTransfer($pesanan);
+        $pajak = $this->pajak($totalItem);
+        
+        // $kodeTransfer = $this->kodeTransfer($pesanan);
         $totalBaru = $pesanan->total_tagihan;
         $dibayar = $pesanan->total_dibayar; // null = belum bayar (tunai)
 
@@ -81,7 +115,7 @@ class KasirController extends Controller
             'categories' => $categories,
             'jumlah' => $jumlah,
             'totalItem' => $totalItem,
-            'kodeTransfer' => $kodeTransfer,
+            'pajak' => $pajak,
             'totalBaru' => $totalBaru,
             'dibayar' => $dibayar,
             'selisih' => $selisih,
@@ -102,7 +136,7 @@ class KasirController extends Controller
         }
 
         // Ambil kode transfer SEBELUM item diubah
-        $kodeTransfer = $this->kodeTransfer($pesanan);
+        // $kodeTransfer = $this->kodeTransfer($pesanan);
 
         if ($detail->qty > 1) {
             // Masih lebih dari 1: kurangi satu
@@ -112,26 +146,7 @@ class KasirController extends Controller
             $detail->delete();
         }
 
-        $this->hitungUlang($pesanan, $kodeTransfer);
-
-        return back();
-    }
-
-    public function hapusItem(Pesanan $pesanan, DetailPesanan $detail)
-    {
-        if ($detail->pesanan_id != $pesanan->id) {
-            abort(404);
-        }
-
-        if (!$this->bisaDiedit($pesanan)) {
-            return redirect('/kasir')->with('pesan', 'Pesanan ini sudah tidak bisa diubah.');
-        }
-
-        $kodeTransfer = $this->kodeTransfer($pesanan);
-
-        $detail->delete();
-
-        $this->hitungUlang($pesanan, $kodeTransfer);
+        $this->hitungUlang($pesanan);
 
         return back();
     }
@@ -154,8 +169,8 @@ class KasirController extends Controller
             return back()->with('pesan', 'Menu sedang tidak tersedia.');
         }
 
-        // Ambil kode transfer SEBELUM item diubah
-        $kodeTransfer = $this->kodeTransfer($pesanan);
+        // // Ambil kode transfer SEBELUM item diubah
+        // $kodeTransfer = $this->kodeTransfer($pesanan);
 
         // Sudah ada di pesanan? Cari barisnya
         $detail = $pesanan->details()->where('menu_id', $menu->id)->first();
@@ -173,14 +188,14 @@ class KasirController extends Controller
             ]);
         }
 
-        $this->hitungUlang($pesanan, $kodeTransfer);
+        $this->hitungUlang($pesanan);
 
         return back();
     }
 
     // Terima uang tunai: PATCH /kasir/{pesanan}/bayar-tunai
-    public function bayarTunai(Request $request, Pesanan $pesanan)
-    {
+    public function bayarTunai(Request $request, Pesanan $pesanan){
+
         // Pengaman: hanya pesanan tunai yang belum bayar
         if ($pesanan->metode_bayar != 'tunai' || $pesanan->status != 'menunggu_pembayaran') {
             return redirect('/kasir')->with('pesan', 'Pesanan ini tidak bisa dibayar tunai.');
@@ -213,6 +228,51 @@ class KasirController extends Controller
 
         return redirect('/kasir')->with('pesan',
             'Pesanan ' . $pesanan->kode_unik . ' lunas. Kembalian: Rp ' . number_format($kembalian, 0, ',', '.'));
+    }
+
+    // Pelanggan tunai pergi sebelum membayar: PATCH /kasir/{pesanan}/tolak-tunai
+    public function tolakTunai(Pesanan $pesanan)
+    {
+        // Hanya pesanan tunai yang belum dibayar
+        $updated = Pesanan::query()
+            ->whereKey($pesanan->id)
+            ->where('metode_bayar', 'tunai')
+            ->where('status', 'menunggu_pembayaran')
+            ->update([
+                'status' => 'batal',
+                'kasir_id' => Auth::id(), // tercatat siapa yang menolak
+            ]);
+
+        if ($updated === 0) {
+            return back()->with('error', 'Pesanan ini sudah dibayar atau diproses kasir lain.');
+        }
+
+        return redirect()->route('kasir.index')
+            ->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' ditolak.');
+    }
+
+    // Batalkan validasi yang tidak sengaja: PATCH /kasir/{pesanan}/undo
+    public function undo(Pesanan $pesanan){
+        
+        // Status sebelum divalidasi: tunai = belum bayar, transfer = menunggu dicek
+        $statusAwal = $pesanan->metode_bayar == 'tunai' ? 'menunggu_pembayaran' : 'menunggu_validasi';
+
+        // Hanya pesanan diproses/batal. Yang sudah selesai tidak bisa di-undo
+        $updated = Pesanan::query()
+            ->whereKey($pesanan->id)
+            ->whereIn('status', ['diproses', 'batal'])
+            ->update([
+                'status' => $statusAwal,
+                'total_dibayar' => null,
+                'kasir_id' => null,
+            ]);
+
+        if ($updated === 0) {
+            return back()->with('error', 'Pesanan ini tidak bisa di-undo.');
+        }
+
+        return redirect()->route('kasir.index')
+            ->with('pesan', 'Pesanan ' . $pesanan->kode_unik . ' dikembalikan ke antrean.');
     }
 
     // ==========================================
@@ -248,9 +308,25 @@ class KasirController extends Controller
     }
 
     // Mendapatkan kode/angka transfer unik (misal 3 digit terakhir dari total tagihan asal) jika diperlukan
-    private function kodeTransfer(Pesanan $pesanan)
+    // private function kodeTransfer(Pesanan $pesanan)
+    // {
+    //     // Tunai tidak punya kode transfer
+    //     if ($pesanan->metode_bayar != 'non-tunai') {
+    //         return 0;
+    //     }
+
+    //     // Rumus checkout: total tagihan = total item + pajak + kode transfer
+    //     // Jadi: kode transfer = total tagihan - total item - pajak
+    //     $totalItem = $pesanan->details->sum('subtotal');
+
+    //     // max(0, ..): pesanan lama (sebelum ada pajak) bisa menghasilkan angka minus
+    //     return max(0, $pesanan->total_tagihan - $totalItem - $this->pajak($totalItem));
+    // }
+
+    // Pajak 10%, rumus yang sama dengan CheckoutController
+    private function pajak($totalItem)
     {
-        return substr((string)$pesanan->total_tagihan, -3);
+        return (int) round($totalItem * 0.10);
     }
 
     // Memperbarui kuantitas dan kalkulasi subtotal dari baris item detail pesanan
@@ -263,16 +339,16 @@ class KasirController extends Controller
     }
 
     // Fungsi hitung ulang total_tagihan pada pesanan utama setelah terjadi perubahan item
-    private function hitungUlang(Pesanan $pesanan, $kodeTransfer)
+    private function hitungUlang(Pesanan $pesanan)
     {
         // Segarkan data details terbaru dari database
         $pesanan->load('details');
         
-        $totalBaru = $pesanan->details->sum('subtotal');
+        $totalItem = $pesanan->details->sum('subtotal');
         
-        // Sesuaikan kembali total tagihan utama di database
+        // Total baru = total item + pajak 10%
         $pesanan->update([
-            'total_tagihan' => $totalBaru
+            'total_tagihan' => $totalItem + $this->pajak($totalItem)
         ]);
-    }
+    }   
 }
