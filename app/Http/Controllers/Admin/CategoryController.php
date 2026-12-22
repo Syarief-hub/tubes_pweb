@@ -11,11 +11,20 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        $categories = Category::all();
-        return view('admin.categories.index', compact('categories'));
-    }
+  public function index()
+{
+    $categories = Category::withCount([
+        'menus',
+        'menus as available_menus_count' => function ($query) {
+            $query->where('is_available', true);
+        },
+    ])
+    ->oldest() // pakai ->latest() jika ingin kategori terbaru muncul di urutan ke-1
+    ->paginate(5)
+    ->withQueryString();
+
+    return view('admin.categories.index', compact('categories'));
+}
 
     /**
      * Show the form for creating a new resource.

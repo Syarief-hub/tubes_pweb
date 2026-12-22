@@ -23,9 +23,7 @@ class MenuController extends Controller
         })
         ->latest()
         ->paginate(5)
-        ->withQueryString();
-
-    return view('admin.menus.index', compact('menus', 'categories'));
+        ->withQueryString();    return view('admin.menus.index', compact('menus', 'categories'));
     }
 
     public function toggleStock(Menu $menu)
