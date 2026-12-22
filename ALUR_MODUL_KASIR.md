@@ -55,7 +55,6 @@ Browser ─URL─► routes/web.php ─► KasirController ─► Model ─► D
 | `GET /kasir/{pesanan}/edit` | `edit` | Halaman edit |
 | `DELETE /kasir/{pesanan}/item/{detail}` | `hapusItem` | Hapus item + hitung ulang |
 | `POST /kasir/{pesanan}/item` | `tambahItem` | Tambah item + hitung ulang |
-| `GET /kasir/{pesanan}/hitung` | `hitung` | JSON untuk AJAX |
 
 ## 5. Aturan logika penting
 

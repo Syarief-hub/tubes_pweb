@@ -10,7 +10,7 @@ class OwnerUserController extends Controller
 {
     public function index(): View {
         $users = User::query()
-            ->whereIn('role', ['admin', 'kasir'])
+            ->whereIn('role', ['admin', 'kasir', 'witers'])
             ->latest()
             ->paginate(10);
 
@@ -21,7 +21,7 @@ class OwnerUserController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', 'in:admin,kasir'],
+            'role' => ['required', 'in:admin,kasir,witers'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
@@ -39,7 +39,7 @@ class OwnerUserController extends Controller
 
     public function destroy(int $userId) {
         $user = User::query()
-            ->whereIn('role', ['admin', 'kasir'])
+            ->whereIn('role', ['admin', 'kasir', 'witers'])
             ->findOrFail($userId);
 
         $user->delete();

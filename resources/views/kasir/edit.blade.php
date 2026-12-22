@@ -103,29 +103,46 @@
                         <div class="flex items-center justify-between gap-3 border-b border-almond pb-3">
                             <div class="min-w-0">
                                 <p class="font-medium">{{ $detail->menu->nama_menu }}</p>
+                                {{-- Harga satuan · subtotal --}}
                                 <p class="text-xs text-espresso/60">
-                                    {{ $detail->qty }} × Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}
-                                </p>
-                                <p class="text-xs text-espresso/60">
-                                    Subtotal: Rp {{ number_format($detail->subtotal, 0, ',', '.') }}
+                                    Rp {{ number_format($detail->harga_satuan, 0, ',', '.') }}
+                                    · Rp {{ number_format($detail->subtotal, 0, ',', '.') }}
                                 </p>
                             </div>
 
-                            <form action="{{ route('kasir.hapus-item', [$pesanan, $detail]) }}" method="POST"
-                                onsubmit="return confirm('Hapus menu ini dari pesanan?')">
-                                @csrf
-                                @method('DELETE')
+                            <div class="flex shrink-0 items-center gap-3">
+                                {{-- Tombol −: kurangi 1, kalau qty tinggal 1 item dihapus (minta konfirmasi dulu) --}}
+                                <form action="{{ route('kasir.kurang-item', [$pesanan, $detail]) }}" method="POST"
+                                    @if ($detail->qty == 1) onsubmit="return confirm('Hapus menu ini dari pesanan?')" @endif>
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" aria-label="Kurangi {{ $detail->menu->nama_menu }}"
+                                        class="flex h-8 w-8 items-center justify-center rounded-lg border border-caramel text-lg font-bold text-caramel hover:bg-caramel/10">
+                                        −
+                                    </button>
+                                </form>
 
-                                <button type="submit"
-                                    class="rounded-lg px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-50">
-                                    Hapus
-                                </button>
-                            </form>
+                                <span class="w-5 text-center font-semibold">{{ $detail->qty }}</span>
+
+                                {{-- Tombol +: tambah 1, pakai route tambah-item yang sama dengan kartu menu --}}
+                                <form action="{{ route('kasir.tambah-item', $pesanan) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="menu_id" value="{{ $detail->menu_id }}">
+                                    <button type="submit" aria-label="Tambah {{ $detail->menu->nama_menu }}"
+                                        class="flex h-8 w-8 items-center justify-center rounded-lg bg-chestnut text-lg font-bold text-white hover:bg-chestnut/90">
+                                        +
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     @empty
                         <p class="text-espresso/60">Belum ada item dalam pesanan.</p>
                     @endforelse
                 </div>
+
+                <p class="text-xs text-espresso/60">
+                    Tekan foto menu untuk menambah. Tombol − pada qty 1 menghapus item.
+                </p>
 
                 <div class="space-y-2 border-t border-caramel/20 pt-3">
                     <div class="flex justify-between">
@@ -133,21 +150,30 @@
                         <span>Rp {{ number_format($totalItem, 0, ',', '.') }}</span>
                     </div>
 
-                    @if ($pesanan->metode_bayar === 'non-tunai')
+                    <div class="flex justify-between">
+                        <span>Pajak 10%</span>
+                        <span>Rp {{ number_format($pajak, 0, ',', '.') }}</span>
+                    </div>
+
+                    <!-- {{-- @if ($pesanan->metode_bayar === 'non-tunai')
                         <div class="flex justify-between">
                             <span>Kode transfer</span>
                             <span>+{{ $kodeTransfer }}</span>
                         </div>
-                    @endif
+                    @endif --}} -->
 
                     <div class="flex justify-between border-t border-caramel/20 pt-2 font-semibold">
-                        <span>Total tagihan</span>
+                        <span>Total tagihan baru</span>
                         <span>Rp {{ number_format($totalBaru, 0, ',', '.') }}</span>
                     </div>
 
                     @if ($dibayar === null)
                         <p class="pt-1 text-espresso/60">
-                            Belum dibayar. Pelanggan membayar total tagihan di kasir.
+                            @if ($pesanan->metode_bayar === 'non-tunai')
+                                Cocokkan total tagihan baru dengan nominal di bukti transfer.
+                            @else
+                                Belum dibayar. Pelanggan membayar total tagihan di kasir.
+                            @endif
                         </p>
                     @else
                         <div class="flex justify-between">
@@ -162,10 +188,6 @@
                         </div>
                     @endif
                 </div>
-
-                <p class="text-xs text-espresso/60">
-                    Tekan kartu menu untuk menambah satu item. Tombol Hapus menghapus item dari pesanan.
-                </p>
             </aside>
         </div>
     </div>
