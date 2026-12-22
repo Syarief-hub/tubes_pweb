@@ -55,6 +55,10 @@ class MenuController extends Controller
      */
     public function store(Request $request)
     {
+        $request->merge([
+            'harga' => preg_replace('/\D/', '', (string) $request->input('harga')),
+        ]);
+
         $validated = $request->validate([
             'category_id'  => 'required|exists:categories,id',
             'nama_menu'    => 'required|string|max:255',
@@ -112,6 +116,11 @@ class MenuController extends Controller
      */
     public function update(Request $request, string $id)
     {
+
+        $request->merge([
+            'harga' => preg_replace('/\D/', '', (string) $request->input('harga')),
+        ]);
+        
         $menu = Menu::findOrFail($id);
 
         // 1. Validasi input (gambar dibuat nullable agar tidak wajib upload ulang jika hanya ubah nama/harga)

@@ -303,13 +303,13 @@
                         <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-sm font-medium text-[#7c6a5c]">
                             Rp
                         </span>
-                        <input type="number"
+                        <input type="text"
                             id="harga"
                             name="harga"
-                            min="0"
-                            step="1"
+                            inputmode="numeric"
+                            autocomplete="off"
                             value="{{ old('harga') }}"
-                            placeholder="15000"
+                            placeholder="15.000"
                             required
                             class="input-menu w-full rounded-lg border py-2.5 pl-11 pr-4 text-sm text-[#552919] placeholder-[#7c6a5c]/70 focus:outline-none focus:ring-2 focus:ring-[#ab7843]/40 @if ($errors->has('harga')) border-[#64120c] @else border-[#d6cdc2] focus:border-[#ab7843] @endif">
                     </div>
@@ -405,6 +405,27 @@
         const inputAvailable = document.getElementById('is_available');
         const btnSubmit = document.getElementById('btnSubmit');
 
+        function formatRupiah(value) {
+            const angka = String(value ?? '')
+                .replace(/\D/g, '')
+                .replace(/^0+(?=\d)/, '');
+
+            return angka ? Number(angka).toLocaleString('id-ID') : '';
+        }
+
+        // Format otomatis saat admin mengetik
+        inputHarga.addEventListener('input', function () {
+            this.value = formatRupiah(this.value);
+        });
+
+        // Format nilai lama jika validasi gagal
+        inputHarga.value = formatRupiah(inputHarga.value);
+
+        // Sebelum dikirim, hilangkan titik: 15.000 -> 15000
+        formMenu.addEventListener('submit', function () {
+            inputHarga.value = inputHarga.value.replace(/\D/g, '');
+        });
+
         let objectUrlAktif = null;
 
         function bersihkanObjectUrl() {
@@ -458,7 +479,7 @@
                 inputEditGambar.value = button.dataset.gambar || '';
                 inputNama.value = button.dataset.nama;
                 selectKategori.value = button.dataset.category;
-                inputHarga.value = button.dataset.harga;
+                inputHarga.value = formatRupiah(button.dataset.harga);
                 inputAvailable.checked = button.dataset.available === '1';
                 helpGambar.textContent = 'Kosongkan jika tidak ingin mengganti foto.';
                 tampilkanPreview(button.dataset.gambar, 'Foto saat ini');
@@ -481,7 +502,6 @@
             setTimeout(() => {
                 inputNama.focus();
                 if (mode === 'edit') {
-                    inputNama.select();
                 }
             }, 50);
         }
