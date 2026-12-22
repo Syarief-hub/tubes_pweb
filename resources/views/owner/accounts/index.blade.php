@@ -137,18 +137,21 @@
                                 <label for="role" class="mb-1.5 block text-sm font-semibold">
                                     Peran akun
                                 </label>
-                                <select id="role" name="role" required
-                                    class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10">
-                                    <option value="kasir" @selected(old('role', 'kasir') === 'kasir')>
-                                        Kasir
-                                    </option>
-                                    <option value="admin" @selected(old('role') === 'admin')>
-                                        Admin
-                                    </option>
-                                    <option value="witers" @selected(old('role') === 'witers')>
-                                        Witers
-                                    </option>
-                                </select>
+
+                                <div class="relative">
+                                    <select id="role" name="role" required
+                                        class="h-12 w-full appearance-none rounded-xl border border-[#ab7843]/30 bg-white px-4 pr-11 text-left text-sm leading-5 outline-none transition focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10">
+                                        <option value="kasir" @selected(old('role', 'kasir') === 'kasir')>Kasir</option>
+                                        <option value="admin" @selected(old('role') === 'admin')>Admin</option>
+                                        <option value="witers" @selected(old('role') === 'witers')>Waiter</option>
+                                    </select>
+
+                                    <span
+                                        class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xl leading-none text-[#552919]/70">
+                                        expand_more
+                                    </span>
+                                </div>
+
                                 @error('role')
                                     <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
                                 @enderror
@@ -158,24 +161,41 @@
                                 <label for="password" class="mb-1.5 block text-sm font-semibold">
                                     Password
                                 </label>
-                                <input id="password" type="password" name="password" autocomplete="new-password"
-                                    minlength="8" required
-                                    aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
-                                    class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#552919]/40 focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
-                                    placeholder="Minimal 8 karakter">
-                                @error('password')
-                                    <p class="mt-1 text-sm text-red-700">{{ $message }}</p>
-                                @enderror
+
+                                <div class="relative">
+                                    <input id="password" type="password" name="password" autocomplete="new-password"
+                                        minlength="8" required
+                                        aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                                        class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 pr-12 text-sm outline-none transition placeholder:text-[#552919]/40 focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
+                                        placeholder="Minimal 8 karakter">
+
+                                    <button type="button" data-password-toggle="password" hidden
+                                        aria-label="Tampilkan password" aria-pressed="false"
+                                        class="absolute inset-y-0 right-3 flex items-center text-[#552919]/60">
+                                        <span class="material-symbols-outlined" data-password-icon
+                                            aria-hidden="true">remove_red_eye</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div>
                                 <label for="password_confirmation" class="mb-1.5 block text-sm font-semibold">
                                     Konfirmasi password
                                 </label>
-                                <input id="password_confirmation" type="password" name="password_confirmation"
-                                    autocomplete="new-password" minlength="8" required
-                                    class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-[#552919]/40 focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
-                                    placeholder="Ulangi password">
+
+                                <div class="relative">
+                                    <input id="password_confirmation" type="password" name="password_confirmation"
+                                        autocomplete="new-password" minlength="8" required
+                                        class="w-full rounded-xl border border-[#ab7843]/30 bg-white px-4 py-3 pr-12 text-sm outline-none transition placeholder:text-[#552919]/40 focus:border-[#64120c] focus:ring-4 focus:ring-[#64120c]/10"
+                                        placeholder="Ulangi password">
+
+                                    <button type="button" data-password-toggle="password_confirmation" hidden
+                                        aria-label="Tampilkan password" aria-pressed="false"
+                                        class="absolute inset-y-0 right-3 flex items-center text-[#552919]/60">
+                                        <span class="material-symbols-outlined" data-password-icon
+                                            aria-hidden="true">remove_red_eye</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <button type="submit"
@@ -203,55 +223,55 @@
                         </div>
 
                         <div class="overflow-x-auto">
-                            <table class="w-full min-w-[620px] text-left text-sm">
+                            <table class="w-full table-fixed text-left text-xs sm:text-sm">
                                 <thead class="bg-[#f2ede7] text-xs uppercase tracking-wide text-[#552919]/70">
                                     <tr>
-                                        <th class="px-5 py-3 font-semibold">Nama staf</th>
-                                        <th class="px-5 py-3 font-semibold">Email</th>
-                                        <th class="px-5 py-3 font-semibold">Peran</th>
-                                        <th class="px-5 py-3 text-right font-semibold">Aksi</th>
+                                        <th class="w-[30%] px-2 py-3 font-semibold sm:px-5">Nama staf</th>
+                                        <th class="w-[32%] px-2 py-3 font-semibold sm:px-5">Email</th>
+                                        <th class="w-[18%] px-2 py-3 font-semibold sm:px-5">Peran</th>
+                                        <th class="w-[20%] px-2 py-3 text-right font-semibold sm:px-5">Aksi</th>
                                     </tr>
                                 </thead>
 
                                 <tbody class="divide-y divide-[#ab7843]/15">
                                     @forelse ($users as $user)
                                         <tr class="transition hover:bg-[#f2ede7]/60">
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-3">
+                                            <td class="px-2 py-4 sm:px-5">
+                                                <div class="flex min-w-0 items-center gap-2 sm:gap-3">
                                                     <span
-                                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#64120c]/10 font-bold text-[#64120c]">
+                                                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#64120c]/10 font-bold text-[#64120c] sm:h-10 sm:w-10">
                                                         {{ strtoupper(substr($user->name, 0, 1)) }}
                                                     </span>
-                                                    <span class="font-semibold text-[#552919]">
+                                                    <span class="truncate font-semibold text-[#552919]">
                                                         {{ $user->name }}
                                                     </span>
                                                 </div>
                                             </td>
 
-                                            <td class="px-5 py-4 text-[#552919]/70">
+                                            <td class="break-all px-2 py-4 text-[#552919]/70 sm:px-5">
                                                 {{ $user->email }}
                                             </td>
 
-                                            <td class="px-5 py-4">
+                                            <td class="px-2 py-4 sm:px-5">
                                                 @if ($user->role === 'admin')
                                                     <span
-                                                        class="inline-flex rounded-full bg-[#64120c]/10 px-2.5 py-1 text-xs font-semibold text-[#64120c]">
+                                                        class="inline-flex rounded-full bg-[#64120c]/10 px-2 py-1 text-xs font-semibold text-[#64120c]">
                                                         Admin
                                                     </span>
                                                 @elseif ($user->role === 'kasir')
                                                     <span
-                                                        class="inline-flex rounded-full bg-[#ab7843]/15 px-2.5 py-1 text-xs font-semibold text-[#552919]">
+                                                        class="inline-flex rounded-full bg-[#ab7843]/15 px-2 py-1 text-xs font-semibold text-[#552919]">
                                                         Kasir
                                                     </span>
                                                 @else
                                                     <span
-                                                        class="inline-flex rounded-full bg-[#64120c]/10 px-2.5 py-1 text-xs font-semibold text-[#64120c]">
+                                                        class="inline-flex rounded-full bg-[#64120c]/10 px-2 py-1 text-xs font-semibold text-[#64120c]">
                                                         Witers
                                                     </span>
                                                 @endif
                                             </td>
 
-                                            <td class="px-5 py-4 text-right">
+                                            <td class="px-2 py-4 text-right sm:px-5">
                                                 <form method="POST"
                                                     action="{{ route('owner.accounts.destroy', $user->id) }}"
                                                     onsubmit="return confirm('Yakin ingin menghapus akun ini?')">
@@ -259,7 +279,7 @@
                                                     @method('DELETE')
 
                                                     <button type="submit" aria-label="Hapus akun {{ $user->name }}"
-                                                        class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 hover:text-red-900">
+                                                        class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-1 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 hover:text-red-900 sm:px-3 sm:text-sm">
                                                         <span class="material-symbols-outlined text-lg"
                                                             aria-hidden="true">delete</span>
                                                         Hapus
@@ -269,11 +289,9 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="4" class="px-5 py-12 text-center">
+                                            <td colspan="4" class="px-2 py-12 text-center sm:px-5">
                                                 <span class="material-symbols-outlined text-4xl text-[#ab7843]/60"
-                                                    aria-hidden="true">
-                                                    group
-                                                </span>
+                                                    aria-hidden="true">group</span>
                                                 <p class="mt-2 font-semibold">Belum ada akun staf</p>
                                                 <p class="mt-1 text-sm text-[#552919]/60">
                                                     Akun yang dibuat akan muncul di daftar ini.
@@ -295,6 +313,34 @@
             </div>
         </main>
     </div>
+
+    <script>
+        document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+            const input = document.getElementById(button.dataset.passwordToggle);
+            const icon = button.querySelector('[data-password-icon]');
+
+            button.addEventListener('click', () => {
+                const tampilkan = input.type === 'password';
+                input.type = tampilkan ? 'text' : 'password';
+                button.setAttribute('aria-label', tampilkan ? 'Sembunyikan password' : 'Tampilkan password');
+                button.setAttribute('aria-pressed', String(tampilkan));
+                icon.textContent = tampilkan ? 'visibility_off' : 'visibility';
+            });
+            function perbaruiIkon() {
+                button.hidden = input.value.length === 0;
+
+                if (button.hidden) {
+                    input.type = 'password';
+                    button.setAttribute('aria-label', 'Tampilkan password');
+                    button.setAttribute('aria-pressed', 'false');
+                    icon.textContent = 'remove_red_eye';
+                }
+            }
+
+            input.addEventListener('input', perbaruiIkon);
+            perbaruiIkon();
+        });
+    </script>
 </body>
 
 </html>

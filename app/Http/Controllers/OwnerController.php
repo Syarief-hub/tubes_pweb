@@ -67,6 +67,11 @@ class OwnerController extends Controller
                     $query->whereIn('status', ['diproses', 'selesai']);
                 },
             ])
+            ->withSum([
+                'pesanans as total_dibayar_sum' => function ($query) {
+                    $query->whereIn('status', ['diproses', 'selesai']);
+                },
+            ], 'total_tagihan')
             ->orderByDesc('pesanans_count')
             ->orderBy('name')
             ->get();
