@@ -39,42 +39,23 @@ Route::name('customer.')->group(function () {
 
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan');
 });
 
 // ----------------------------------------------------
 // Autentikasi (Auth)
 // ----------------------------------------------------
-// Rute autentikasi.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'index'])->name('login');
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
 });
 
-// ----------------------------------------------------
-// Grup Route Owner
-// ----------------------------------------------------
-Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
-    Route::get('/dashboard', [OwnerController::class, 'index'])->name('dashboard');
-    Route::get('/accounts', [OwnerUserController::class, 'index'])->name('accounts.index');
-    Route::post('/accounts', [OwnerUserController::class, 'store'])->name('accounts.store');
-    Route::delete('/accounts/{userId}', [OwnerUserController::class, 'destroy'])->name('accounts.destroy');
-});
-
-// ----------------------------------------------------
-// Grup Route Admin
-// ----------------------------------------------------
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::resource('categories', CategoryController::class);
-    Route::resource('menus', AdminMenuController::class);
-    Route::patch('/menus/{menu}/toggle-stock', [AdminMenuController::class, 'toggleStock'])->name('menus.toggleStock');
-});
-
 Route::middleware('auth')->post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->name('logout');
 
-// Rute owner.
+// ----------------------------------------------------
+// Grup Route Owner
+// ----------------------------------------------------
 Route::middleware(['auth', 'role:owner'])
     ->prefix('owner')
     ->name('owner.')
@@ -82,25 +63,25 @@ Route::middleware(['auth', 'role:owner'])
         Route::get('/dashboard', [OwnerController::class, 'index'])->name('dashboard');
         Route::get('/accounts', [OwnerUserController::class, 'index'])->name('accounts.index');
         Route::post('/accounts', [OwnerUserController::class, 'store'])->name('accounts.store');
-        Route::delete('/accounts/{userId}', [OwnerUserController::class, 'destroy'])
-            ->name('accounts.destroy');
+        Route::delete('/accounts/{userId}', [OwnerUserController::class, 'destroy'])->name('accounts.destroy');
     });
 
-// Rute admin.
+// ----------------------------------------------------
+// Grup Route Admin
+// ----------------------------------------------------
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-
         Route::resource('categories', CategoryController::class);
         Route::resource('menus', AdminMenuController::class);
-
-        Route::patch('/menus/{menu}/toggle-stock', [AdminMenuController::class, 'toggleStock'])
-            ->name('menus.toggleStock');
+        Route::patch('/menus/{menu}/toggle-stock', [AdminMenuController::class, 'toggleStock'])->name('menus.toggleStock');
     });
 
-// Rute kasir.
+// ----------------------------------------------------
+// Grup Route Kasir
+// ----------------------------------------------------
 Route::middleware(['auth', 'role:kasir'])
     ->prefix('kasir')
     ->name('kasir.')
@@ -113,45 +94,19 @@ Route::middleware(['auth', 'role:kasir'])
         Route::get('/{pesanan}/edit', [KasirController::class, 'edit'])->name('edit');
         Route::patch('/{pesanan}/item/{detail}', [KasirController::class, 'kurangItem'])->name('kurang-item');
         Route::post('/{pesanan}/item', [KasirController::class, 'tambahItem'])->name('tambah-item');
-        
-        // tambahan
         Route::patch('/{pesanan}/undo', [KasirController::class, 'undo'])->name('undo');
         Route::patch('/{pesanan}/tolak-tunai', [KasirController::class, 'tolakTunai'])->name('tolak-tunai');
     });
 
-
-
-
-// Route::middleware(['auth'])
-//     ->prefix('waiter')
-//     ->name('waiter.')
-//     ->group(function () {
-//         // Halaman pesanan aktif
-//         Route::get('/pesanan-aktif', [WaiterController::class, 'index'])
-//             ->name('pesanan-aktif');
-
-//         // Tandai pesanan sudah selesai diantarkan
-//         Route::patch('/pesanan/{pesanan}/selesai', [WaiterController::class, 'selesaikan'])
-//             ->name('pesanan.selesai');
-//     });
-
-
+// ----------------------------------------------------
+// Grup Route Waiter
+// ----------------------------------------------------
 Route::middleware(['auth', 'role:witers'])
     ->prefix('waiter')
-    ->name('waiter.') 
+    ->name('waiter.')
     ->group(function () {
-
-        // Halaman pesanan aktif
-        Route::get('/pesanan-aktif', [WaiterController::class, 'index'])
-            ->name('pesanan-aktif');
-
-        // Tandai pesanan selesai
-        Route::patch('/pesanan/{pesanan}/selesai', [WaiterController::class, 'selesaikan'])
-            ->name('pesanan.selesai');
-
-        Route::get('/riwayat-selesai', [WaiterController::class, 'riwayat'])
-            ->name('riwayat');
-
-        Route::get('/riwayat-selesai/{pesanan}', [WaiterController::class, 'detailRiwayat'])
-            ->name('riwayat.detail');
+        Route::get('/pesanan-aktif', [WaiterController::class, 'index'])->name('pesanan-aktif');
+        Route::patch('/pesanan/{pesanan}/selesai', [WaiterController::class, 'selesaikan'])->name('pesanan.selesai');
+        Route::get('/riwayat-selesai', [WaiterController::class, 'riwayat'])->name('riwayat');
+        Route::get('/riwayat-selesai/{pesanan}', [WaiterController::class, 'detailRiwayat'])->name('riwayat.detail');
     });
