@@ -59,8 +59,8 @@ class MenuController extends Controller
             'category_id'  => 'required|exists:categories,id',
             'nama_menu'    => 'required|string|max:255',
             'harga'        => 'required|integer|min:0',
-            'gambar'       => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_available' => 'required|boolean',
+            'gambar'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'is_available' => 'nullable|boolean',
         ], [
             'category_id.required' => 'Kategori wajib dipilih.',
             'nama_menu.required'   => 'Nama menu wajib diisi.',
@@ -120,7 +120,7 @@ class MenuController extends Controller
             'nama_menu'    => 'required|string|max:255',
             'harga'        => 'required|integer|min:0',
             'gambar'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_available' => 'required|boolean',
+            'is_available' => 'nullable|boolean',
         ], [
             'category_id.required' => 'Kategori wajib dipilih.',
             'nama_menu.required'   => 'Nama menu wajib diisi.',
