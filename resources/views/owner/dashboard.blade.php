@@ -45,7 +45,7 @@
                             </p>
                         </section>
 
-                        <section class="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+                        <section class="grid gap-5 sm:grid-cols-3 3xl:grid-cols-3">
                             <article class="rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm">
                                 <div class="flex items-center justify-between">
                                     <p class="text-sm font-medium text-[#552919]/70">Total pendapatan</p>
@@ -74,8 +74,7 @@
                                 <p class="mt-1 text-xs text-[#552919]/60">Pesanan berstatus selesai</p>
                             </article>
 
-                            <article
-                                class="rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm sm:col-span-2 2xl:col-span-1">
+                            <article class="rounded-2xl border border-[#ab7843]/20 bg-white p-5 shadow-sm">
                                 <div class="flex items-center justify-between">
                                     <p class="text-sm font-medium text-[#552919]/70">Total transaksi</p>
                                     <span
@@ -90,7 +89,8 @@
                             </article>
                         </section>
 
-                        <section class="overflow-hidden rounded-2xl border border-[#ab7843]/20 bg-white shadow-sm">
+                        <section
+                            class="w-full overflow-hidden rounded-2xl border border-[#ab7843]/20 bg-white shadow-sm">
                             <div class="border-b border-[#ab7843]/20 px-5 py-5 sm:px-6">
                                 <h2 class="font-semibold text-[#552919]">Konfirmasi pesanan per kasir</h2>
                                 <p class="mt-1 text-sm text-[#552919]/60">
@@ -104,6 +104,7 @@
                                         <tr>
                                             <th class="px-5 py-3 font-semibold">Peringkat</th>
                                             <th class="px-5 py-3 font-semibold">Kasir</th>
+                                            <th class="px-5 py-3 text-right font-semibold">Total transaksi</th>
                                             <th class="px-5 py-3 text-right font-semibold">Pesanan dikonfirmasi</th>
                                         </tr>
                                     </thead>
@@ -116,6 +117,9 @@
                                                 <td class="px-5 py-4">
                                                     <p class="font-semibold text-[#552919]">{{ $kasir->name }}</p>
                                                     <p class="mt-1 text-xs text-[#552919]/60">{{ $kasir->email }}</p>
+                                                </td>
+                                                <td class="px-5 py-4 text-right font-semibold text-[#552919]">
+                                                    Rp {{ number_format($kasir->total_dibayar_sum ?? 0, 0, ',', '.') }}
                                                 </td>
                                                 <td class="px-5 py-4 text-right font-semibold text-[#552919]">
                                                     {{ number_format($kasir->pesanans_count, 0, ',', '.') }}
@@ -151,8 +155,8 @@
                                 </div>
 
                                 <form method="GET" action="{{ route('owner.dashboard') }}"
-                                    class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5 lg:items-end">
-                                    <div class="lg:col-span-2">
+                                    class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-6 lg:items-end">
+                                    <div class="md:col-span-2">
                                         <label for="q" class="mb-1 block text-xs font-medium text-[#552919]/70">
                                             Cari kode pesanan, pelanggan, atau kasir
                                         </label>
@@ -191,7 +195,7 @@
                                             class="w-full rounded-lg border border-[#ab7843]/30 px-3 py-2 text-sm">
                                     </div>
 
-                                    <div class="flex gap-2 md:col-span-2 lg:col-span-2">
+                                    <div class="flex gap-2 md:col-span-1">
                                         <button type="submit"
                                             class="rounded-lg bg-[#64120c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#552919]">
                                             Cari
@@ -203,7 +207,7 @@
                                     </div>
 
                                     @if ($errors->any())
-                                        <div class="text-sm text-red-600 md:col-span-2 lg:col-span-5">
+                                        <div class="text-sm text-red-600 md:col-span-2 lg:col-span-6 md:col-span-6">
                                             @foreach ($errors->all() as $error)
                                                 <p>{{ $error }}</p>
                                             @endforeach
