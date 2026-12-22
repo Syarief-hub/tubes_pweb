@@ -37,6 +37,24 @@ class OwnerUserController extends Controller
             ->with('success', 'Akun berhasil dibuat.');
     }
 
+    public function resetPassword(Request $request, int $userId)
+    {
+        $validated = $request->validate([
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = User::query()
+            ->whereIn('role', ['admin', 'kasir', 'witers'])
+            ->findOrFail($userId);
+
+        $user->update([
+            'password' => $validated['password'],
+        ]);
+
+        return redirect()->route('owner.accounts.index')
+            ->with('success', "Password akun {$user->name} berhasil direset.");
+    }
+
     public function destroy(int $userId) {
         $user = User::query()
             ->whereIn('role', ['admin', 'kasir', 'witers'])
