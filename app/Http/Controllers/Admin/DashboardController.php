@@ -17,7 +17,7 @@ class DashboardController extends Controller
         $outOfStockMenus = Menu::where('is_available', false)->count();
 
         // Data pendukung untuk dashboard
-        $recentMenus     = Menu::with('category')->latest()->take(5)->get();
+        $recentMenus     = Menu::with('category')->latest()->take(10)->get();
         $categories      = Category::withCount('menus')->get();
 
         return view('admin.dashboard', compact(
