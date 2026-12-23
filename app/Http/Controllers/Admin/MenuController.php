@@ -57,7 +57,11 @@ class MenuController extends Controller
     {
           $request->merge([
         'is_available' => $request->boolean('is_available'),
-    ]);
+        ]);
+        $request->merge([
+            'harga' => preg_replace('/\D/', '', (string) $request->input('harga')),
+        ]);
+
         $validated = $request->validate([
             'category_id'  => 'required|exists:categories,id',
             'nama_menu'    => 'required|string|max:255',
@@ -117,6 +121,11 @@ class MenuController extends Controller
      */
     public function update(Request $request, string $id)
     {
+
+        $request->merge([
+            'harga' => preg_replace('/\D/', '', (string) $request->input('harga')),
+        ]);
+        
         $menu = Menu::findOrFail($id);
 
         $request->merge([
