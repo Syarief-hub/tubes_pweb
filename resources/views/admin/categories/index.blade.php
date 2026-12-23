@@ -13,6 +13,8 @@
             <button type="button"
                     onclick="openModal('tambah')"
                     class="cursor-pointer bg-[#64120c] hover:bg-[#552919] text-[#f2ede7] font-medium px-4 py-2 rounded-lg shadow-sm transition">
+            <a href="{{ route('admin.categories.create') }}"
+                class="bg-[#64120c] hover:bg-[#552919] text-[#f2ede7] font-medium px-4 py-2 rounded-lg shadow-sm transition">
                 + Tambah Kategori
             </button>
         </div>
@@ -30,6 +32,8 @@
                 <table class="w-full border-collapse text-left">
                     <thead>
                         <tr class="bg-[#552919] text-xs font-semibold uppercase tracking-wider text-white divide-x divide-white/15">
+                        <tr
+                            class="bg-[#552919] text-xs font-semibold uppercase tracking-wider text-white divide-x divide-white/15">
                             <th class="w-16 px-6 py-4">No</th>
                             <th class="px-6 py-4">Nama Kategori</th>
                             <th class="px-6 py-4 text-center">Jumlah Menu</th>
@@ -47,6 +51,7 @@
                                 </td>
 
                                 {{-- 2. Nama Kategori --}}
+                                {{-- 2. Nama Kategori (sesuai kolom nama_kategori) --}}
                                 <td class="px-6 py-4 font-semibold text-[#552919]">
                                     {{ $category->nama_kategori }}
                                 </td>
@@ -55,6 +60,10 @@
                                 <td class="px-6 py-4 text-center">
                                     <a href="{{ route('admin.menus.index', ['category' => $category->id]) }}"
                                        class="inline-block rounded-full border border-[#e3d9cc] bg-[#f2ede7] px-3.5 py-1 text-xs font-medium text-[#552919] transition hover:bg-[#ab7843]/20">
+                                {{-- 3. Jumlah Menu (pakai admin.menus.index) --}}
+                                <td class="px-6 py-4 text-center">
+                                    <a href="{{ route('admin.menus.index', ['category' => $category->id]) }}"
+                                        class="inline-block rounded-full border border-[#e3d9cc] bg-[#f2ede7] px-3.5 py-1 text-xs font-medium text-[#552919] transition hover:bg-[#ab7843]/20">
                                         {{ $category->menus_count }} Menu
                                     </a>
                                 </td>
@@ -69,6 +78,13 @@
                                         </span>
                                     @else
                                         <span class="inline-block rounded-full bg-[#fdeaea] px-3.5 py-1 text-xs font-medium text-[#9b2c2c]">
+                                        <span
+                                            class="inline-block rounded-full bg-[#e6f7ea] px-3.5 py-1 text-xs font-medium text-[#1c7c3e]">
+                                            {{ $category->available_menus_count }} / {{ $category->menus_count }} Tersedia
+                                        </span>
+                                    @else
+                                        <span
+                                            class="inline-block rounded-full bg-[#fdeaea] px-3.5 py-1 text-xs font-medium text-[#9b2c2c]">
                                             Semua Habis
                                         </span>
                                     @endif
@@ -98,6 +114,21 @@
                                             @method('DELETE')
                                             <button type="submit"
                                                     class="cursor-pointer rounded-md bg-[#64120c] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
+                                {{-- 6. Aksi Edit & Hapus (pakai awalan admin.) --}}
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center justify-center gap-2">
+                                        <a href="{{ route('admin.categories.edit', $category->id) }}"
+                                            class="rounded-md bg-[#ab7843] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
+                                            Edit
+                                        </a>
+
+                                        <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST"
+                                            onsubmit="return confirm('Yakin ingin menghapus kategori {{ $category->nama_kategori }}? Semua ({{ $category->menus_count }}) menu di dalamnya juga akan ikut terhapus!')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <input type="hidden" name="page" value="{{ $categories->currentPage() }}">
+                                            <button type="submit"
+                                                class="rounded-md border border-[#d6cdc2] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#552919] transition hover:border-[#64120c] hover:bg-[#64120c] hover:text-white">
                                                 Hapus
                                             </button>
                                         </form>
@@ -120,16 +151,21 @@
                 <div class="flex flex-col items-center justify-between gap-3 border-t border-[#eee7de] px-6 py-3.5 sm:flex-row">
                     <p class="text-xs text-[#6d5345]">
                         Menampilkan {{ $categories->firstItem() }}–{{ $categories->lastItem() }} dari {{ $categories->total() }} kategori
+                        Menampilkan {{ $categories->firstItem() }}–{{ $categories->lastItem() }} dari {{ $categories->total() }}
+                        kategori
                     </p>
 
                     <div class="flex items-center gap-1.5">
                         @if ($categories->onFirstPage())
                             <span class="cursor-not-allowed rounded-md border border-[#e5dfd7] bg-white px-3 py-1.5 text-xs text-[#552919]/40">
+                            <span
+                                class="cursor-not-allowed rounded-md border border-[#e5dfd7] bg-white px-3 py-1.5 text-xs text-[#552919]/40">
                                 Sebelumnya
                             </span>
                         @else
                             <a href="{{ $categories->previousPageUrl() }}"
                                class="rounded-md border border-[#d6cdc2] bg-white px-3 py-1.5 text-xs text-[#552919] transition hover:bg-[#f2ede7]">
+                                class="rounded-md border border-[#d6cdc2] bg-white px-3 py-1.5 text-xs text-[#552919] transition hover:bg-[#f2ede7]">
                                 Sebelumnya
                             </a>
                         @endif
@@ -142,6 +178,7 @@
                             @else
                                 <a href="{{ $url }}"
                                    class="rounded-md border border-[#d6cdc2] bg-white px-3 py-1.5 text-xs text-[#552919] transition hover:bg-[#f2ede7]">
+                                    class="rounded-md border border-[#d6cdc2] bg-white px-3 py-1.5 text-xs text-[#552919] transition hover:bg-[#f2ede7]">
                                     {{ $page }}
                                 </a>
                             @endif
@@ -154,6 +191,12 @@
                             </a>
                         @else
                             <span class="cursor-not-allowed rounded-md border border-[#e5dfd7] bg-white px-3 py-1.5 text-xs text-[#552919]/40">
+                                class="rounded-md border border-[#d6cdc2] bg-white px-3 py-1.5 text-xs text-[#552919] transition hover:bg-[#f2ede7]">
+                                Berikutnya
+                            </a>
+                        @else
+                            <span
+                                class="cursor-not-allowed rounded-md border border-[#e5dfd7] bg-white px-3 py-1.5 text-xs text-[#552919]/40">
                                 Berikutnya
                             </span>
                         @endif
@@ -288,6 +331,8 @@
             }
             inputNama.classList.remove('border-[#64120c]');
             inputNama.classList.add('border-[#d6cdc2]', 'focus:border-[#ab7843]');
+        </div>
+    </div>
 
             modal.classList.remove('hidden');
             modal.classList.add('flex');

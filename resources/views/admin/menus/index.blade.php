@@ -29,16 +29,16 @@
             @endif
 
             {{-- Filter kategori --}}
-            <div class="mb-6 flex flex-wrap items-center gap-2.5">
+            <div class="mb-6 flex min-w-0 flex-nowrap items-center gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <a href="{{ route('admin.menus.index') }}"
-                    class="rounded-full px-5 py-2 text-sm font-medium transition
+                    class="shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition
                     {{ !request('category') ? 'bg-[#64120c] text-white shadow-sm' : 'bg-white text-[#552919] hover:bg-stone-100' }}">
                     Semua
                 </a>
 
                 @foreach ($categories as $category)
                     <a href="{{ route('admin.menus.index', ['category' => $category->id]) }}"
-                        class="rounded-full px-5 py-2 text-sm font-medium transition
+                        class="shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition
                         {{ request('category') == $category->id ? 'bg-[#64120c] text-white shadow-sm' : 'bg-white text-[#552919] hover:bg-stone-100' }}">
                         {{ $category->nama_kategori }}
                     </a>

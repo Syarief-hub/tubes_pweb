@@ -98,14 +98,16 @@ class CategoryController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         // Cari data kategori lalu hapus dari database
         $category = Category::findOrFail($id);
         $category->delete();
 
+        $page = max(1, (int) $request->input('page', 1));
+
         // Kembali ke halaman tabel dengan pesan sukses
-        return redirect()->route('admin.categories.index')
+        return redirect()->route('admin.categories.index', ['page' => $page])
             ->with('success', 'Kategori berhasil dihapus!');
     }
 }
