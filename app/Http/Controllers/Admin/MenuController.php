@@ -55,12 +55,15 @@ class MenuController extends Controller
      */
     public function store(Request $request)
     {
+          $request->merge([
+        'is_available' => $request->boolean('is_available'),
+    ]);
         $validated = $request->validate([
             'category_id'  => 'required|exists:categories,id',
             'nama_menu'    => 'required|string|max:255',
             'harga'        => 'required|integer|min:0',
-            'gambar'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_available' => 'nullable|boolean',
+            'gambar'       => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'is_available' => 'required|boolean',
         ], [
             'category_id.required' => 'Kategori wajib dipilih.',
             'nama_menu.required'   => 'Nama menu wajib diisi.',
@@ -74,13 +77,15 @@ class MenuController extends Controller
         // 2. Simpan file gambar ke folder storage/app/public/menus
         $gambarPath = $request->file('gambar')->store('menus', 'public');
 
+        $isAvailable = $request->boolean('is_available');
+
         // 3. Simpan seluruh data menu ke database
         Menu::create([
             'category_id'  => $validated['category_id'],
             'nama_menu'    => $validated['nama_menu'],
             'harga'        => $validated['harga'],
             'gambar'       => $gambarPath,
-            'is_available' => $validated['is_available'],
+            'is_available' => $isAvailable,
         ]);
 
         // 4. Kembali ke halaman tabel menu dengan pesan sukses
@@ -114,13 +119,18 @@ class MenuController extends Controller
     {
         $menu = Menu::findOrFail($id);
 
+        $request->merge([
+        'is_available' => $request->has('is_available') ? 1 : 0,
+    ]);
+
+
         // 1. Validasi input (gambar dibuat nullable agar tidak wajib upload ulang jika hanya ubah nama/harga)
         $validated = $request->validate([
             'category_id'  => 'required|exists:categories,id',
             'nama_menu'    => 'required|string|max:255',
             'harga'        => 'required|integer|min:0',
             'gambar'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'is_available' => 'nullable|boolean',
+            'is_available' => 'required|boolean',
         ], [
             'category_id.required' => 'Kategori wajib dipilih.',
             'nama_menu.required'   => 'Nama menu wajib diisi.',
@@ -129,6 +139,8 @@ class MenuController extends Controller
             'gambar.image'         => 'File harus berupa gambar (JPG, PNG, atau WEBP).',
             'gambar.max'           => 'Ukuran gambar maksimal 2MB.',
         ]);
+
+        $validated['is_available'] = $request->boolean('is_available');
 
         // 2. Cek apakah admin mengunggah foto baru
         if ($request->hasFile('gambar')) {
