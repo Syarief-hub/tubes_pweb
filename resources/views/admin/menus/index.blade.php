@@ -141,7 +141,7 @@
 
                                                <button type="submit"
                                                 title="Hapus Menu"
-                                                class="inline-flex h-8 cursor-pointer items-center justify-center rounded-md bg-[#64120c] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4d0d08] focus:outline-none focus:ring-2 focus:ring-[#64120c]/40">
+                                                class="inline-flex h-8 cursor-pointer items-center justify-center rounded-md bg-[#64120c] px-4F0 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4d0d08] focus:outline-none focus:ring-2 focus:ring-[#64120c]/40">
                                                 Hapus
                                             </button>
                                             </form>
